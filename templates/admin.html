@@ -30,7 +30,9 @@
 <form class="box" method="post" action="{{ url_for('add_swim') }}">
 <h2>Add a swim</h2>
 <input type="hidden" name="token" value="{{ token }}">
-<label>Race date <input type="date" name="race_day" value="{{ today }}" required></label>
+<label>Race date <select name="race_day" required>
+{% for day in race_days %}<option value="{{ day.isoformat() }}"{% if day.isoformat() == today %} selected{% endif %}>{{ day.strftime('%a %-d %b %Y') }}</option>{% endfor %}
+</select></label>
 <label>Swimmer <select name="swimmer" required>
 <option value="">Pick a swimmer</option>
 {% for key, (name, icon, ages, events) in GROUPS.items() %}
