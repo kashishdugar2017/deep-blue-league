@@ -101,3 +101,8 @@ details.rule p { margin:8px 0 0; }
 details.rule[open] { background:var(--pale); }
 blockquote.why { margin:6px 0 10px; padding:4px 0 4px 14px; border-left:5px solid var(--sky); font-size:1.15rem; color:var(--navy); }
 blockquote.why cite { display:block; font-style:normal; font-size:.9rem; color:var(--blue); margin-top:4px; }
+.robots { position:absolute; left:-9999px; }
+form.join .tickrow { grid-column:1/-1; display:flex; gap:10px; align-items:flex-start; }
+form.join .tickrow input { width:22px; height:22px; flex:none; }
+a.signup { display:block; text-align:center; background:var(--navy); color:#fff; text-decoration:none; font-weight:800; font-size:1.15rem; border-radius:10px; padding:12px; margin:12px 0; }
+a.signup:hover { opacity:.9; }

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sign up · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">✍️</div><div>
+<h1>SIGN UP</h1>
+<div class="sub">Join the league for Season 1, from {{ first_race.strftime('%-d %B %Y') }}</div>
+</div></div>
+<p class="note">Sign up by Wednesday 27 January 2027. After you send this, we will call you to take the fee of ₹2,000 for the season. Your place is saved once it is paid.</p>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form class="box join" method="post" action="{{ url_for('send_join') }}">
+<input type="hidden" name="token" value="{{ token }}">
+<label class="robots">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+<label>Swimmer's first name or nickname <input name="name" maxlength="30" value="{{ form.name }}" required></label>
+<label>Age on the first day of the season <select name="age" required>
+<option value="">Pick an age</option>
+{% for age in ages %}<option value="{{ age }}"{% if form.age == age|string %} selected{% endif %}>{{ age }}</option>{% endfor %}
+<option value="18"{% if form.age == "18" %} selected{% endif %}>18 or older</option>
+</select></label>
+<label>Who should we call? First name <input name="parent" maxlength="30" value="{{ form.parent }}" required></label>
+<label>Their phone number <input name="phone" type="tel" maxlength="20" value="{{ form.phone }}" placeholder="+91 98765 43210" required></label>
+<label class="tickrow"><input type="checkbox" name="double" value="yes" required> The swimmer can swim double the distance of their races without stopping.</label>
+<label class="tickrow"><input type="checkbox" name="fee" value="yes" required> We will pay ₹2,000 for the season.</label>
+<button>Send</button>
+</form>
+<p class="note">For a swimmer under 18, put a parent. A grown-up swimmer can put themselves.</p>
+<p class="note">We only keep a first name or nickname. Only the people running the league can see the phone number. Questions? Call <a href="tel:+916282937143">+91 62829 37143</a>.</p>
+{% endblock %}

@@ -2,7 +2,7 @@
 
 On Google Cloud the data is kept in Firestore. On a laptop, or in tests,
 it is kept in a small JSON file instead, so the site runs with no cloud.
-Both stores offer the same seven functions.
+Both stores offer the same functions.
 """
 
 import json
@@ -18,9 +18,11 @@ class LocalStore:
 
     def _load(self):
         if not os.path.exists(self.path):
-            return {"swimmers": [], "swims": []}
+            return {"swimmers": [], "swims": [], "signups": []}
         with open(self.path, encoding="utf-8") as handle:
-            return json.load(handle)
+            data = json.load(handle)
+        data.setdefault("signups", [])
+        return data
 
     def _save(self, data):
         with open(self.path, "w", encoding="utf-8") as handle:
@@ -65,9 +67,24 @@ class LocalStore:
         data["swims"] = [s for s in data["swims"] if s["swimmer"] != swimmer_id]
         self._save(data)
 
+    def signups(self):
+        return self._load()["signups"]
+
+    def add_signup(self, signup):
+        data = self._load()
+        signup = dict(signup, id=uuid.uuid4().hex)
+        data["signups"].append(signup)
+        self._save(data)
+        return signup
+
+    def delete_signup(self, signup_id):
+        data = self._load()
+        data["signups"] = [s for s in data["signups"] if s["id"] != signup_id]
+        self._save(data)
+
 
 class FirestoreStore:
-    """Keeps swimmers and swims in two Firestore collections."""
+    """Keeps swimmers, swims and sign-ups in three Firestore collections."""
 
     def __init__(self):
         from google.cloud import firestore  # only needed on Google Cloud
@@ -104,6 +121,17 @@ class FirestoreStore:
         for doc in self.db.collection("swims").where("swimmer", "==", swimmer_id).stream():
             doc.reference.delete()
         self.db.collection("swimmers").document(swimmer_id).delete()
+
+    def signups(self):
+        return self._all("signups")
+
+    def add_signup(self, signup):
+        ref = self.db.collection("signups").document()
+        ref.set(signup)
+        return dict(signup, id=ref.id)
+
+    def delete_signup(self, signup_id):
+        self.db.collection("signups").document(signup_id).delete()
 
 
 def make_store():

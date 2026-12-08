@@ -4,6 +4,7 @@
 <h1>DEEP BLUE LEAGUE</h1>
 <div class="bar"></div>
 <p class="desc"><b class="n">Deep Blue League</b> is a Saturday swim league for every swimmer aged 7 and up, from beginners to grown-ups. Race people your age, beat your times, earn points. <b>EVERY SPEED IS WELCOME.</b></p>
+<a class="signup" href="{{ url_for('join') }}">✍️ Sign up for Season 1</a>
 <nav class="tabs">
 {% for key, (name, icon, ages, events) in GROUPS.items() %}
 <a class="tab" href="{{ url_for('group', group=key) }}">{{ ages }}<span class="i">{{ icon }}</span>{{ name }}</a>

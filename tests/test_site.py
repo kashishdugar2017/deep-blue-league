@@ -244,3 +244,65 @@ def test_records_page_opens_from_the_home_page(client):
     assert "Records start in Season 2" in words
     for name in ("Fish", "Dolphins", "Sharks", "Whales"):
         assert name in words
+
+
+def join_form(client, **changes):
+    client.get("/join")
+    with client.session_transaction() as session:
+        sent = session["join_token"]
+    data = {"token": sent, "name": "Splash", "age": "9", "parent": "Asha",
+            "phone": "+91 98765 43210", "double": "yes", "fee": "yes"}
+    data.update(changes)
+    return client.post("/join", data=data)
+
+
+def test_the_form_only_shows_after_pressing_sign_up(client):
+    home = client.get("/").get_data(as_text=True)
+    assert 'href="/join"' in home and 'name="phone"' not in home
+    assert 'name="phone"' in client.get("/join").get_data(as_text=True)
+
+
+def test_signing_up_puts_you_in_the_right_group(client):
+    page = join_form(client).get_data(as_text=True)
+    assert "Splash will swim with the Dolphins" in page
+    sign_in(client)
+    admin = client.get("/admin").get_data(as_text=True)
+    assert "Sign-ups waiting (1)" in admin and "Asha" in admin
+
+
+def test_sign_up_checks_its_answers(client):
+    assert "starts at 7" in join_form(client, age="6").get_data(as_text=True)
+    assert "phone number" in join_form(client, phone="12").get_data(as_text=True)
+    assert "both boxes" in join_form(client, fee="").get_data(as_text=True)
+    assert client.post("/join", data={"name": "X"}).status_code == 400   # no token
+
+
+def test_robots_and_spam_are_stopped(client):
+    join_form(client, website="spam.example")
+    for _ in range(5):
+        join_form(client)
+    assert join_form(client).status_code == 429
+    sign_in(client)
+    assert "Sign-ups waiting (5)" in client.get("/admin").get_data(as_text=True)
+
+
+def test_paid_sign_up_joins_the_league(client):
+    join_form(client)
+    sign_in(client)
+    admin = client.get("/admin").get_data(as_text=True)
+    signup_id = re.search(r'/admin/signup/(\w+)/add', admin).group(1)
+    client.post(f"/admin/signup/{signup_id}/add", data={"token": token(client), "name": "Splashy"})
+    admin = client.get("/admin").get_data(as_text=True)
+    assert "Sign-ups waiting" not in admin and 'value="Splashy"' in admin
+
+
+def test_a_full_group_says_so(client):
+    sign_in(client)
+    for n in range(12):
+        client.post("/admin/swimmer", data={"token": token(client), "name": f"S{n}", "group": "dolphins"})
+    assert "Dolphins are full" in join_form(client).get_data(as_text=True)
+
+
+def test_a_grown_up_can_sign_up_themselves(client):
+    page = join_form(client, name="Ravi", age="18", parent="Ravi").get_data(as_text=True)
+    assert "Ravi will swim with the Whales" in page
