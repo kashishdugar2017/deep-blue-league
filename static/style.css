@@ -75,7 +75,7 @@ form.quiz fieldset { border:2px solid var(--blue); border-radius:10px; padding:1
 form.quiz legend { font-weight:700; padding:0 6px; color:var(--navy); }
 label.choice { display:flex; align-items:center; gap:10px; font-weight:400; font-size:1rem; padding:4px 0; }
 label.choice input { width:auto; }
-.tabs.more { grid-template-columns:repeat(3,1fr); margin-top:8px; }
+.tabs.more { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-top:8px; }
 .tabs.more .tab { display:flex; align-items:center; justify-content:center; gap:10px; padding:8px 4px; }
 .tabs.more .tab .i { font-size:1.6rem; display:inline; }
 .packbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; }
@@ -85,3 +85,5 @@ label.item { cursor:pointer; font-weight:400; }
 .item:has(.tick:checked) { background:var(--pale); border-color:#9fbdd9; }
 .item:has(.tick:checked) .what { text-decoration:line-through; color:#6b8198; }
 .item + .item { margin:0; }
+.fun.wide.plain { background:#fff; border-color:var(--blue); }
+.rule p { margin:0; }

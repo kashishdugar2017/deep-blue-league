@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}About · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">🌊</div><div>
+<h1>ABOUT</h1>
+<div class="sub">What the league is, and how a Saturday works</div>
+</div></div>
+
+<div class="cards">
+<div class="fun wide"><span class="e">🏊</span><div><h2>What is the Deep Blue League?</h2>
+<p>A swim league that meets every Saturday morning. You race people your own age, in events that suit your age, and you try to beat your own best times. It is for every age and every speed, from babies to grown-ups. <b>Anyone is welcome.</b></p></div></div>
+
+<div class="fun wide plain"><span class="e">💡</span><div><h2>Why it started</h2>
+<p>The league was started by Kashish, a swimmer who wanted records that <b>everyone</b> could chase, and races the whole family could swim in: little sisters, big brothers, mums and dads. So it has a group for every age, and you can win something without being the fastest in the pool.</p></div></div>
+</div>
+
+<h2>How a Saturday works</h2>
+<div class="scroll"><table class="wrap-cells">
+<tr><th>Time</th><th>What happens</th></tr>
+<tr><td>8:00</td><td>The pool opens. Find your age group's corner, put your mat down and warm up.</td></tr>
+<tr><td>9:00</td><td>🐠 Little Fish race with a parent in the baby pool. 🐢 Turtles and 🦭 Seals race in the main pool.</td></tr>
+<tr><td>9:30</td><td>🐬 Dolphins and 🐙 Octopuses race.</td></tr>
+<tr><td>10:15</td><td>🦈 Sharks and 🐋 Whales race.</td></tr>
+<tr><td>11:00</td><td>Racing ends. Certificates and cheer cards, then tidy up.</td></tr>
+<tr><td>Later that day</td><td>The times go on this website, and the leaderboards update.</td></tr>
+</table></div>
+
+<h2>How you can win</h2>
+<div class="cards">
+<div class="info"><b>Points</b>5, 3 and 1 for the first three in each race, and 2 more every time you beat your own best time.</div>
+<div class="info"><b>A season</b>One season is one month. Your best 3 Saturdays count, so missing one is fine.</div>
+<div class="info"><b>Three awards in every age group</b>Overall winner, Most Improved, and Most PBs Broken.</div>
+<div class="info"><b>The bell</b>Beat your own best time and the PB bell rings for you, with a certificate to take home.</div>
+</div>
+
+<h2>Questions people ask</h2>
+<div class="cards">
+<div class="rule"><h2>I'm slow. Can I still join?</h2><p>Yes. You race against your own best time. Even if your 25 m free takes a whole minute, you are welcome, and you can still win Most Improved.</p></div>
+<div class="rule"><h2>Do I need to know every stroke?</h2><p>No. Swim the events you can. You get points for each race you swim.</p></div>
+<div class="rule"><h2>Can grown-ups race?</h2><p>Yes. Everyone aged 15 and over is a Whale, parents included.</p></div>
+<div class="rule"><h2>My child is a toddler. Is it safe?</h2><p>Little Fish race in the baby pool with their own parent, who holds them or stays within arm's reach the whole time. A lifeguard watches the water all morning.</p></div>
+<div class="rule"><h2>What does it cost?</h2><p>Your first month is a free trial. After that it is ₹1,000 a season, with a discount for families.</p></div>
+<div class="rule"><h2>What do I bring?</h2><p>See the <a href="{{ url_for('packing') }}">Packing List</a>. You can tick things off as you pack.</p></div>
+<div class="rule"><h2>Where is it, and how do I join?</h2><p>The pool and the sign-up details will be announced here soon. The first race day is planned for Saturday 6 February 2027.</p></div>
+<div class="rule"><h2>Where are the full rules?</h2><p>On the <a href="{{ url_for('rules') }}">Rules / Roles</a> page. The bells, cheer cards and relay are on the <a href="{{ url_for('fun') }}">Fun</a> page.</p></div>
+</div>
+{% endblock %}

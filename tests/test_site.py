@@ -168,3 +168,11 @@ def test_packing_list_has_ten_things_to_tick(client):
     page = client.get("/packing-list").get_data(as_text=True)
     assert page.count('type="checkbox"') == 10
     assert "Untick all" in page
+
+
+def test_about_page_opens_from_the_home_page(client):
+    assert 'href="/about"' in client.get("/").get_data(as_text=True)
+    page = client.get("/about")
+    assert page.status_code == 200
+    words = page.get_data(as_text=True)
+    assert "How a Saturday works" in words and "Questions people ask" in words
