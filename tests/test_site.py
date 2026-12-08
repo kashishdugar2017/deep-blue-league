@@ -197,3 +197,8 @@ def test_there_is_no_free_trial(client):
     client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
                                      "time": "23.41", "dq": "no", "token": token(client)})
     assert '<td class="n pts">5</td>' in client.get("/group/dolphins").get_data(as_text=True)
+
+
+def test_kit_comes_when_you_join(client):
+    assert "Kit when you join" in client.get("/").get_data(as_text=True)
+    assert "Season 2" not in client.get("/rules").get_data(as_text=True).replace("Records start in Season 2", "")
