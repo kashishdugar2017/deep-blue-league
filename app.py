@@ -74,7 +74,11 @@ def create_app(store=None):
 
     @app.get("/about")
     def about():
-        return render_template("about.html")
+        finder = [{"youngest": youngest, "name": league.GROUPS[key][0], "icon": league.GROUPS[key][1],
+                   "ages": league.GROUPS[key][2], "events": league.GROUPS[key][3], "races_at": races_at,
+                   "page": url_for("group", group=key)}
+                  for youngest, key, races_at in league.GROUP_AGES]
+        return render_template("about.html", finder=finder)
 
     @app.get("/packing-list")
     def packing():

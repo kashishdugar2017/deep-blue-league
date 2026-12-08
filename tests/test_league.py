@@ -107,3 +107,11 @@ def test_other_groups_do_not_mix():
     people = [swimmer("a", "Splash"), swimmer("s", "Storm", group="sharks")]
     result = page(people, [swim("1", "a", "2027-01-02", 2500), swim("2", "s", "2027-01-02", 2000, event="50 m free")])
     assert [r["name"] for r in result["leaderboard"]] == ["Splash"]
+
+
+def test_every_age_has_exactly_one_group():
+    expected = {0: "little-fish", 3: "little-fish", 4: "turtles", 5: "turtles", 6: "seals", 7: "seals",
+                8: "dolphins", 9: "dolphins", 10: "octopuses", 11: "octopuses", 12: "sharks", 14: "sharks",
+                15: "whales", 40: "whales", 80: "whales"}
+    for age, group in expected.items():
+        assert league.group_for_age(age) == group

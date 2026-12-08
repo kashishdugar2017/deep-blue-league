@@ -16,6 +16,16 @@
 <p>The league was started by Kashish, a swimmer who wanted records that <b>everyone</b> could chase, and races the whole family could swim in: little sisters, big brothers, mums and dads. So it has a group for every age, and you can win something without being the fastest in the pool.</p></div></div>
 </div>
 
+<h2>Which group am I?</h2>
+<div class="finder">
+<label for="age">Type your age on the 1st of the month</label>
+<div class="finder-row">
+<input id="age" type="number" min="0" max="110" inputmode="numeric" placeholder="For example, 9">
+<div id="finder-result" class="finder-result" aria-live="polite">Your group will appear here.</div>
+</div>
+<p class="note">Nothing you type here is saved or sent anywhere.</p>
+</div>
+
 <h2>How a Saturday works</h2>
 <div class="scroll"><table class="wrap-cells">
 <tr><th>Time</th><th>What happens</th></tr>
@@ -36,14 +46,43 @@
 </div>
 
 <h2>Questions people ask</h2>
+<p class="note">Tap a question to see its answer.</p>
 <div class="cards">
-<div class="rule"><h2>I'm slow. Can I still join?</h2><p>Yes. You race against your own best time. Even if your 25 m free takes a whole minute, you are welcome, and you can still win Most Improved.</p></div>
-<div class="rule"><h2>Do I need to know every stroke?</h2><p>No. Swim the events you can. You get points for each race you swim.</p></div>
-<div class="rule"><h2>Can grown-ups race?</h2><p>Yes. Everyone aged 15 and over is a Whale, parents included.</p></div>
-<div class="rule"><h2>My child is a toddler. Is it safe?</h2><p>Little Fish race in the baby pool with their own parent, who holds them or stays within arm's reach the whole time. A lifeguard watches the water all morning.</p></div>
-<div class="rule"><h2>What does it cost?</h2><p>Your first month is a free trial. After that it is ₹1,000 a season, with a discount for families.</p></div>
-<div class="rule"><h2>What do I bring?</h2><p>See the <a href="{{ url_for('packing') }}">Packing List</a>. You can tick things off as you pack.</p></div>
-<div class="rule"><h2>Where is it, and how do I join?</h2><p>The pool and the sign-up details will be announced here soon. The first race day is planned for Saturday 6 February 2027.</p></div>
-<div class="rule"><h2>Where are the full rules?</h2><p>On the <a href="{{ url_for('rules') }}">Rules / Roles</a> page. The bells, cheer cards and relay are on the <a href="{{ url_for('fun') }}">Fun</a> page.</p></div>
+<details class="rule"><summary>I'm slow. Can I still join?</summary><p>Yes. You race against your own best time. Even if your 25 m free takes a whole minute, you are welcome, and you can still win Most Improved.</p></details>
+<details class="rule"><summary>Do I need to know every stroke?</summary><p>No. Swim the events you can. You get points for each race you swim.</p></details>
+<details class="rule"><summary>Can grown-ups race?</summary><p>Yes. Everyone aged 15 and over is a Whale, parents included.</p></details>
+<details class="rule"><summary>My child is a toddler. Is it safe?</summary><p>Little Fish race in the baby pool with their own parent, who holds them or stays within arm's reach the whole time. A lifeguard watches the water all morning.</p></details>
+<details class="rule"><summary>What does it cost?</summary><p>Your first month is a free trial. After that it is ₹1,000 a season, with a discount for families.</p></details>
+<details class="rule"><summary>What do I bring?</summary><p>See the <a href="{{ url_for('packing') }}">Packing List</a>. You can tick things off as you pack.</p></details>
+<details class="rule"><summary>Where is it, and how do I join?</summary><p>The pool and the sign-up details will be announced here soon. The first race day is planned for Saturday 6 February 2027.</p></details>
+<details class="rule"><summary>Where are the full rules?</summary><p>On the <a href="{{ url_for('rules') }}">Rules / Roles</a> page. The bells, cheer cards and relay are on the <a href="{{ url_for('fun') }}">Fun</a> page.</p></details>
 </div>
+<script>
+(function () {
+  var groups = {{ finder|tojson }};
+  var box = document.getElementById("age");
+  var result = document.getElementById("finder-result");
+  function show() {
+    var age = parseInt(box.value, 10);
+    if (isNaN(age) || age < 0 || age > 110) {
+      result.className = "finder-result";
+      result.textContent = "Your group will appear here.";
+      return;
+    }
+    var mine = groups[0];
+    groups.forEach(function (group) { if (age >= group.youngest) { mine = group; } });
+    result.className = "finder-result found";
+    result.innerHTML = "";
+    var icon = document.createElement("span"); icon.className = "e"; icon.textContent = mine.icon;
+    var words = document.createElement("div");
+    var name = document.createElement("b"); name.textContent = "You are one of the " + mine.name + " (" + mine.ages + ")";
+    var events = document.createElement("div"); events.textContent = "Your events: " + mine.events.join(", ") + ".";
+    var when = document.createElement("div"); when.textContent = "You race at " + mine.races_at + " am.";
+    var link = document.createElement("a"); link.href = mine.page; link.textContent = "See the " + mine.name + " leaderboard";
+    words.appendChild(name); words.appendChild(events); words.appendChild(when); words.appendChild(link);
+    result.appendChild(icon); result.appendChild(words);
+  }
+  box.addEventListener("input", show);
+})();
+</script>
 {% endblock %}

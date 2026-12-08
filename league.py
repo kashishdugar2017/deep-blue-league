@@ -32,6 +32,22 @@ GROUPS = {
 }
 
 
+# The youngest age in each group, and when that group races on a Saturday.
+GROUP_AGES = [
+    (0, "little-fish", "9:00"), (4, "turtles", "9:00"), (6, "seals", "9:00"), (8, "dolphins", "9:30"),
+    (10, "octopuses", "9:30"), (12, "sharks", "10:15"), (15, "whales", "10:15"),
+]
+
+
+def group_for_age(age):
+    """Your age on the 1st of the month -> your group's key."""
+    key = GROUP_AGES[0][1]
+    for youngest, group, _races_at in GROUP_AGES:
+        if age >= youngest:
+            key = group
+    return key
+
+
 def parse_time(text):
     """'23.41' or '2:08.44' -> hundredths of a second. Raises ValueError."""
     text = text.strip()

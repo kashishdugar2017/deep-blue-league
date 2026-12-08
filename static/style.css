@@ -87,3 +87,15 @@ label.item { cursor:pointer; font-weight:400; }
 .item + .item { margin:0; }
 .fun.wide.plain { background:#fff; border-color:var(--blue); }
 .rule p { margin:0; }
+.finder { border:2px solid var(--navy); border-radius:12px; padding:14px 16px; background:var(--pale); }
+.finder label { font-size:1.05rem; }
+.finder-row { display:grid; grid-template-columns:140px 1fr; gap:12px; margin-top:8px; align-items:stretch; }
+.finder-row input { font-size:1.4rem; font-weight:700; text-align:center; }
+.finder-result { background:#fff; border:2px dashed #9fbdd9; border-radius:10px; padding:10px 14px; color:#6b8198; display:flex; align-items:center; gap:14px; }
+.finder-result.found { border-style:solid; border-color:var(--blue); color:var(--ink); }
+.finder-result .e { font-size:3rem; line-height:1; }
+.finder-result b { display:block; font-size:1.15rem; color:var(--navy); }
+@media (max-width:520px) { .finder-row { grid-template-columns:1fr; } }
+details.rule summary { font-weight:700; font-size:1.1rem; color:var(--navy); cursor:pointer; }
+details.rule p { margin:8px 0 0; }
+details.rule[open] { background:var(--pale); }
