@@ -60,6 +60,19 @@ def create_app(store=None):
 
     app.config["NEXT_RACE_DAY"] = next_race_day
 
+    def race_days_to_pick(today=None):
+        """Every league race day from Season 1 until ten weeks after the next one."""
+        last = next_race_day(today) + datetime.timedelta(days=70)
+        days, day = [], SEASON_ONE_START
+        while day <= last:
+            days.append(day)
+            day += datetime.timedelta(days=league.RACE_EVERY_DAYS)
+        return days
+
+    def is_race_day(day):
+        gap = (day - SEASON_ONE_START).days
+        return gap >= 0 and gap % league.RACE_EVERY_DAYS == 0
+
     def current_season(swims):
         if swims:
             return league.season_of(max(s["race_day"] for s in swims))
@@ -246,7 +259,7 @@ def create_app(store=None):
             swim["name"] = names.get(swim["swimmer"], {}).get("name", "?")
         signups = sorted(db().signups(), key=lambda s: (s["sent"], s["id"]))
         return render_template("admin.html", swimmers=swimmers, recent=recent, signups=signups,
-                               today=next_race_day().isoformat(), token=session["token"],
+                               race_days=race_days_to_pick(), today=next_race_day().isoformat(), token=session["token"],
                                message=request.args.get("message"), error=request.args.get("error"))
 
     def back(**words):
@@ -321,10 +334,13 @@ def create_app(store=None):
         if event not in league.GROUPS[swimmer["group"]][3]:
             return back(error=f"{swimmer['name']}'s group does not swim that event.")
         try:
-            race_day = datetime.date.fromisoformat(request.form.get("race_day", "")).isoformat()
+            day = datetime.date.fromisoformat(request.form.get("race_day", ""))
             time = league.parse_time(request.form.get("time", ""))
         except ValueError:
             return back(error="Check the date and the time. Times look like 23.41 or 2:08.44.")
+        if not is_race_day(day):
+            return back(error="Pick one of the league's race days.")
+        race_day = day.isoformat()
         db().add_swim({"swimmer": swimmer["id"], "race_day": race_day, "event": event,
                        "group": swimmer["group"], "time": time, "dq": request.form.get("dq") == "yes"})
         return back(message=f"Saved {swimmer['name']}, {event}, {league.format_time(time)}.")

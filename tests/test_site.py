@@ -57,7 +57,7 @@ def test_add_a_swimmer_and_a_swim(client):
     assert sign_in(client).status_code == 302
     client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
-    swimmer_id = page.split('<option value="')[2].split('"')[0]
+    swimmer_id = re.search(r'/admin/swimmer/(\w+)/edit', page).group(1)
     client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
                                      "time": "23.41", "dq": "no", "token": token(client)})
     dolphins = client.get("/group/dolphins").get_data(as_text=True)
@@ -76,7 +76,7 @@ def test_wrong_event_and_missing_token_are_refused(client):
     sign_in(client)
     client.post("/admin/swimmer", data={"name": "Pebble", "group": "fish", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
-    swimmer_id = page.split('<option value="')[2].split('"')[0]
+    swimmer_id = re.search(r'/admin/swimmer/(\w+)/edit', page).group(1)
     reply = client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "100 m IM",
                                              "time": "23.41", "token": token(client)}, follow_redirects=True)
     assert "does not swim that event" in reply.get_data(as_text=True)
@@ -87,7 +87,7 @@ def test_delete_a_swimmer_removes_their_swims_too(client):
     sign_in(client)
     client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
-    swimmer_id = page.split('<option value="')[2].split('"')[0]
+    swimmer_id = re.search(r'/admin/swimmer/(\w+)/edit', page).group(1)
     client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
                                      "time": "23.41", "dq": "no", "token": token(client)})
     assert "Splash" in client.get("/group/dolphins").get_data(as_text=True)
@@ -205,7 +205,7 @@ def test_there_is_no_free_trial(client):
     # a new swimmer scores points straight away
     client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
-    swimmer_id = page.split('<option value="')[2].split('"')[0]
+    swimmer_id = re.search(r'/admin/swimmer/(\w+)/edit', page).group(1)
     client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
                                      "time": "23.41", "dq": "no", "token": token(client)})
     assert '<td class="n pts">5</td>' in client.get("/group/dolphins").get_data(as_text=True)
@@ -326,3 +326,17 @@ def test_families_print_certificates_from_the_group_page(client):
         assert "Splash" in words and "window.print()" in words
     assert "/certificate/" not in client.get("/group/fish").get_data(as_text=True)
     assert client.get("/certificate/pb/nothing").status_code == 404
+
+
+def test_race_date_is_only_league_race_days(client):
+    sign_in(client)
+    page = client.get("/admin").get_data(as_text=True)
+    assert 'type="date"' not in page
+    assert '<option value="2027-02-06"' in page and '<option value="2027-02-20"' in page
+    assert '<option value="2027-02-13"' not in page
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "token": token(client)})
+    splash = re.search(r'/admin/swimmer/(\w+)/edit', client.get("/admin").get_data(as_text=True)).group(1)
+    reply = client.post("/admin/swim", data={"swimmer": splash, "race_day": "2027-02-13", "event": "25 m free",
+                                             "time": "23.41", "dq": "no", "token": token(client)},
+                        follow_redirects=True).get_data(as_text=True)
+    assert "Pick one of the league" in reply
