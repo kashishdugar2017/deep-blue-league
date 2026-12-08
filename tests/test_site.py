@@ -173,6 +173,13 @@ def test_packing_list_has_ten_things_to_tick(client):
     assert "Untick all" in page
 
 
+def test_no_eating_in_the_pool_area(client):
+    for url in ("/packing-list", "/rules"):
+        page = client.get(url).get_data(as_text=True)
+        assert "No eating in the pool area" in page
+        assert "lacto" not in page
+
+
 def test_about_page_opens_from_the_home_page(client):
     assert 'href="/about"' in client.get("/").get_data(as_text=True)
     page = client.get("/about")
