@@ -48,7 +48,8 @@ Nobody types places or points. The website works them out.
 - **DQ:** no points, and the time does not count for a PB.
 - **Season total:** a swimmer's best 3 race days in the month.
 - **Improved:** the percent drop from baseline to best time this season.
-- **Trial swimmers:** times and PBs are shown, but no points.
+- **Trial swimmers:** times and PBs are shown, but no points. They still take their place in each race, so a paid swimmer who finishes 2nd behind a trial swimmer gets 3 points, and nobody gets the 5.
+- **Improved** is averaged across all the events a swimmer swam this season.
 
 ## 5. How we know it works
 
