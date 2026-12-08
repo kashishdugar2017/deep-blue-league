@@ -39,5 +39,19 @@
 {% endfor %}
 </table></div>
 <p class="note"><span class="new">yellow</span> = new PB this season · — = not swum yet</p>
+
+<h2>🖨️ Certificates</h2>
+{% if certs %}
+<p class="note">Find your swimmer, press Print, and print it at home. Most Improved and Most PBs Broken are final after the last race day of the season.</p>
+<div class="scroll"><table>
+<tr><th>Swimmer</th><th>Certificate</th><th></th></tr>
+{% for c in certs %}
+<tr><td>{{ c.name }}</td><td>{{ titles[c.kind] }}<br><small>{% if c.event %}{{ c.event }}, {{ c.time }}, {{ c.race_day }}{% else %}{{ c.value }}{% endif %}</small></td>
+<td><a href="{{ url_for('certificate', kind=c.kind, key=c.key) }}" target="_blank">🖨️ Print</a></td></tr>
+{% endfor %}
+</table></div>
+{% else %}
+<p class="empty">No certificates yet this season.</p>
+{% endif %}
 {% endif %}
 {% endblock %}

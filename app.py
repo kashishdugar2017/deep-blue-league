@@ -21,6 +21,8 @@ LOCK_SECONDS = 60
 MAX_PER_GROUP = 12
 MAX_SIGNUPS_PER_HOUR = 5     # from one visitor, to stop spam
 MAX_WAITING_SIGNUPS = 300
+CERTIFICATE_TITLES = {"pb": "PERSONAL BEST", "record": "LEAGUE RECORD",
+                      "improved": "MOST IMPROVED", "most-pbs": "MOST PBs BROKEN"}
 AGES = list(range(7, 18))    # 7 to 17, then "18 or older"
 
 # The quiz in front of the password. It is a doormat, not a lock: this repo
@@ -77,10 +79,13 @@ def create_app(store=None):
             abort(404)
         swims = db().swims()
         season = current_season(swims)
-        page = league.group_page(group, db().swimmers(), swims, season)
+        swimmers = db().swimmers()
+        page = league.group_page(group, swimmers, swims, season)
+        certs = [c for c in league.certificates(swimmers, swims, season) if c["group"] == group]
         name, icon, ages, events = league.GROUPS[group]
         return render_template("group.html", key=group, name=name, icon=icon, ages=ages,
-                               events=events, page=page, season=league.season_name(season))
+                               events=events, page=page, season=league.season_name(season),
+                               certs=certs, titles=CERTIFICATE_TITLES)
 
     @app.get("/records")
     def records():
@@ -288,26 +293,13 @@ def create_app(store=None):
         db().delete_signup(signup_id)
         return back(message="Sign-up removed.")
 
-    CERTIFICATE_TITLES = {"pb": "PERSONAL BEST", "record": "LEAGUE RECORD",
-                          "improved": "MOST IMPROVED", "most-pbs": "MOST PBs BROKEN"}
-
     def season_certificates():
         swims = db().swims()
         season = current_season(swims)
         return season, league.certificates(db().swimmers(), swims, season)
 
-    @app.get("/admin/certificates")
-    def certificates():
-        if not signed_in():
-            return redirect(url_for("login"))
-        season, found = season_certificates()
-        return render_template("certificates.html", found=found, titles=CERTIFICATE_TITLES,
-                               season=league.season_name(season))
-
-    @app.get("/admin/certificate/<kind>/<key>")
+    @app.get("/certificate/<kind>/<key>")
     def certificate(kind, key):
-        if not signed_in():
-            return redirect(url_for("login"))
         season, found = season_certificates()
         cert = next((c for c in found if c["kind"] == kind and c["key"] == key), None)
         if cert is None:
