@@ -8,7 +8,7 @@
 <div class="sub">Ages {{ ages }} · {{ season }}{% if page.race_days %} · after {{ page.race_days }} race day{{ 's' if page.race_days != 1 }}{% endif %}</div>
 </div></div>
 
-{% if not page.leaderboard and not page.trial %}
+{% if not page.leaderboard %}
 <h2>Leaderboard</h2>
 <p class="empty">No {{ name }} have raced yet. The leaderboard fills up after the first race day.</p>
 {% else %}
@@ -32,8 +32,8 @@
 <h2>PBs</h2>
 <div class="scroll"><table>
 <tr><th>Swimmer</th>{% for event in events %}<th class="n">{{ event }}</th>{% endfor %}</tr>
-{% for row in page.leaderboard + page.trial %}
-<tr><td>{{ row.name }}{% if not row.paid %} <small>(trial)</small>{% endif %}</td>
+{% for row in page.leaderboard %}
+<tr><td>{{ row.name }}</td>
 {% for event in events %}<td class="n">{% if event in row.pbs %}{% if row.pbs[event].new %}<span class="new">{{ row.pbs[event].time }}</span>{% else %}{{ row.pbs[event].time }}{% endif %}{% else %}—{% endif %}</td>{% endfor %}
 </tr>
 {% endfor %}

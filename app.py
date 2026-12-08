@@ -264,7 +264,7 @@ def create_app(store=None):
         same = [s for s in db().swimmers() if s["group"] == group_key and s["name"].lower() == name.lower()]
         if same:
             return back(error=f"There is already a {name} in that group. Pick a nickname.")
-        db().add_swimmer({"name": name, "group": group_key, "paid": True,
+        db().add_swimmer({"name": name, "group": group_key,
                           "joined": datetime.date.today().isoformat()})
         return back(message=f"Added {name}.")
 
@@ -280,7 +280,7 @@ def create_app(store=None):
         same = [s for s in db().swimmers() if s["group"] == signup["group"] and s["name"].lower() == name.lower()]
         if not name or same:
             return back(error=f"There is already a {name} in that group. Change the name to a nickname first.")
-        db().add_swimmer({"name": name, "group": signup["group"], "paid": True,
+        db().add_swimmer({"name": name, "group": signup["group"],
                           "joined": datetime.date.today().isoformat()})
         db().delete_signup(signup_id)
         return back(message=f"{name} has paid and is in the league.")
@@ -346,8 +346,7 @@ def create_app(store=None):
                 and s["name"].lower() == name.lower()]
         if same:
             return back(error=f"There is already a {name} in that group. Pick a nickname.")
-        db().update_swimmer(swimmer_id, {"name": name, "group": group_key,
-                                         "paid": True})
+        db().update_swimmer(swimmer_id, {"name": name, "group": group_key})
         return back(message=f"Saved {name}.")
 
     @app.post("/admin/swimmer/<swimmer_id>/delete")
