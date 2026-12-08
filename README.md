@@ -11,6 +11,11 @@ Planned by Kashish. Season 1 is planned for January 2027.
 |---|---|
 | `Deep Blue League Public Plan.pdf` | The full plan: age groups, events, points, rules, race day jobs and the website |
 | `Deep Blue League Home Page.png` | A picture of the home page design |
+| `Deep Blue League Dolphins Page.png` | An age group page: leaderboard and PBs |
+| `Deep Blue League Records Page.png` | League records, and PBs broken last Saturday |
+| `Deep Blue League Packing List Page.png` | What to bring on race day |
+| `Deep Blue League Rules Page.png` | Rules, and roles on race day |
+| `Deep Blue League Fun Page.png` | The bells, cheer cards, dress-up day and the relay |
 
 ## The league in short
 
@@ -19,6 +24,7 @@ Planned by Kashish. Season 1 is planned for January 2027.
 - **Points:** 1st = 5, 2nd = 3, 3rd = 1, and +2 for a new PB.
 - **Awards per group:** overall winner, Most Improved (in percent) and Most PBs Broken.
 - **A PB bell** rings and a certificate is given every time a PB is broken.
+- **A record bell** rings when someone breaks a league record.
 - **First month free.**
 
 ## The website
@@ -31,6 +37,7 @@ Pages planned: Home, a page for each age group, Records, Packing List, Rules / R
 
 - [x] Plan written
 - [x] Home page designed
-- [ ] Age group page designed
+- [x] Age group page designed
+- [x] Records, Packing List, Rules and Fun pages designed
 - [ ] Pool confirmed
 - [ ] Version 0 built
