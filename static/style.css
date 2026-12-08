@@ -46,3 +46,5 @@ button.small { width:auto; padding:3px 9px; background:#fff; color:#a33; border-
 .err { background:#fde2e2; border-radius:8px; padding:10px 14px; }
 td input, td select { min-width:130px; padding:6px 8px; }
 button.save { width:auto; padding:5px 14px; }
+a.admin { border:2px solid var(--blue); border-radius:8px; padding:4px 12px; font-size:.9rem; }
+a.admin:hover { background:var(--pale); }

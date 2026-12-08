@@ -8,6 +8,7 @@ import datetime
 import hmac
 import os
 import secrets
+import time
 
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 
@@ -15,6 +16,8 @@ import league
 from store import make_store
 
 SEASON_ONE_START = datetime.date(2027, 2, 6)
+MAX_WRONG_PASSWORDS = 5
+LOCK_SECONDS = 60
 
 
 def create_app(store=None):
@@ -63,6 +66,16 @@ def create_app(store=None):
     def password():
         return os.environ.get("DBL_ADMIN_PASSWORD", "")
 
+    wrong_tries = {}  # visitor address -> times of recent wrong passwords
+
+    def visitor():
+        return request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0].strip()
+
+    def locked_out():
+        recent = [t for t in wrong_tries.get(visitor(), []) if time.time() - t < LOCK_SECONDS]
+        wrong_tries[visitor()] = recent
+        return len(recent) >= MAX_WRONG_PASSWORDS
+
     def signed_in():
         return session.get("admin") is True
 
@@ -77,11 +90,15 @@ def create_app(store=None):
             return render_template("login.html", error="The form is switched off: no password is set."), 503
         error = None
         if request.method == "POST":
+            if locked_out():
+                return render_template("login.html", error="Too many wrong tries. Wait a minute and try again."), 429
             if hmac.compare_digest(request.form.get("password", "").encode(), password().encode()):
+                wrong_tries.pop(visitor(), None)
                 session.clear()
                 session["admin"] = True
                 session["token"] = secrets.token_hex(16)
                 return redirect(url_for("admin"))
+            wrong_tries.setdefault(visitor(), []).append(time.time())
             error = "That is not the password."
         return render_template("login.html", error=error)
 

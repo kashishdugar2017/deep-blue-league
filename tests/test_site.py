@@ -110,3 +110,16 @@ def test_edit_a_swimmer(client):
     assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "dolphins"}).status_code == 400
     client.post("/admin/logout")
     assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "dolphins"}).status_code == 302
+
+
+def test_home_page_has_an_admin_button(client):
+    assert 'href="/admin"' in client.get("/").get_data(as_text=True)
+
+
+def test_too_many_wrong_passwords_locks_the_form_for_a_while(client):
+    for _ in range(5):
+        assert client.post("/admin/login", data={"password": "wrong"}).status_code == 200
+    reply = client.post("/admin/login", data={"password": "wrong"})
+    assert reply.status_code == 429 and b"Too many wrong tries" in reply.data
+    # even the right password has to wait
+    assert client.post("/admin/login", data={"password": "test-password"}).status_code == 429
