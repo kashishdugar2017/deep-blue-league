@@ -80,11 +80,11 @@ def test_only_best_three_race_days_count():
     assert by_name(page(people, swims))["Splash"]["points"] == 15
 
 
-def test_trial_swimmers_get_times_but_no_points():
+def test_trial_swimmers_take_their_place_but_earn_no_points():
     people = [swimmer("a", "Splash"), swimmer("t", "Guppy", paid=False)]
     result = page(people, [swim("1", "t", "2027-01-02", 2000), swim("2", "a", "2027-01-02", 2500)])
     assert [r["name"] for r in result["leaderboard"]] == ["Splash"]
-    assert by_name(result)["Splash"]["points"] == 5   # the trial swimmer does not take 1st place points
+    assert by_name(result)["Splash"]["points"] == 3   # 2nd behind the trial swimmer: 3 points, and nobody gets the 5
     assert result["trial"][0]["name"] == "Guppy"
     assert result["trial"][0]["pbs"]["25 m free"]["time"] == "20.00"
 

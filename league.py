@@ -101,19 +101,22 @@ def group_page(group, swimmers, swims, season):
     pb_ids = find_pbs(swims)
     in_season = [s for s in swims if season_of(s["race_day"]) == season]
 
-    # Points for each swimmer on each race day. Trial swimmers race and get
-    # times, but only paid swimmers are placed for points.
+    # Points for each swimmer on each race day. Everyone who swims takes
+    # their place in the race, trial swimmers too, but only paid swimmers
+    # earn points. A paid swimmer who finishes 2nd behind a trial swimmer
+    # gets the 3 points for 2nd, and nobody gets the 5.
     day_points = defaultdict(lambda: defaultdict(int))
     races = defaultdict(dict)
     for swim in in_season:
-        if not swim["dq"] and members[swim["swimmer"]]["paid"]:
+        if not swim["dq"]:
             key = (swim["race_day"], swim["event"])
             previous = races[key].get(swim["swimmer"])
             if previous is None or swim["time"] < previous:
                 races[key][swim["swimmer"]] = swim["time"]
     for (race_day, _event), times in races.items():
         for swimmer, place in places(times).items():
-            day_points[swimmer][race_day] += PLACE_POINTS.get(place, 0)
+            if members[swimmer]["paid"]:
+                day_points[swimmer][race_day] += PLACE_POINTS.get(place, 0)
     for swim in in_season:
         if swim["id"] in pb_ids and members[swim["swimmer"]]["paid"]:
             day_points[swim["swimmer"]][swim["race_day"]] += PB_BONUS
