@@ -17,12 +17,12 @@ BEST_RACE_DAYS = 3
 
 # key: (name, icon, ages, events)
 GROUPS = {
-    "jellyfish": ("Jellyfish", "🪼", "7–8",
-                  ["25 m free", "25 m back", "25 m breast", "25 m fly", "50 m free"]),
-    "sharks": ("Sharks", "🦈", "9–10",
-               ["25 m free", "25 m back", "25 m breast", "25 m fly", "50 m free", "100 m IM"]),
-    "dolphins": ("Dolphins", "🐬", "11–12",
-                 ["50 m free", "50 m back", "50 m breast", "50 m fly", "100 m free", "200 m IM"]),
+    "fish": ("Fish", "🐠", "7–8",
+             ["25 m free", "25 m back", "25 m breast", "25 m fly", "50 m free"]),
+    "dolphins": ("Dolphins", "🐬", "9–10",
+                 ["25 m free", "25 m back", "25 m breast", "25 m fly", "50 m free", "100 m IM"]),
+    "sharks": ("Sharks", "🦈", "11–12",
+               ["50 m free", "50 m back", "50 m breast", "50 m fly", "100 m free", "200 m IM"]),
     "whales": ("Whales", "🐋", "13+",
                ["50 m free", "50 m back", "50 m breast", "50 m fly", "100 m free", "200 m IM"]),
 }
@@ -32,7 +32,7 @@ GROUPS = {
 # The league starts at age 7.
 YOUNGEST_AGE = 7
 GROUP_AGES = [
-    (7, "jellyfish", "9:00"), (9, "sharks", "9:30"), (11, "dolphins", "10:15"), (13, "whales", "10:15"),
+    (7, "fish", "9:00"), (9, "dolphins", "9:30"), (11, "sharks", "10:15"), (13, "whales", "10:15"),
 ]
 
 

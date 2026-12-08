@@ -20,7 +20,7 @@ def token(client):
         return session["token"]
 
 
-RIGHT_ANSWERS = {"q1": "a", "q2": "b", "q3": "c"}  # Cloud Run, number 4, Jellyfish
+RIGHT_ANSWERS = {"q1": "a", "q2": "b", "q3": "c"}  # Cloud Run, number 4, Fish
 
 
 def pass_quiz(client):
@@ -34,7 +34,7 @@ def sign_in(client):
 
 def test_public_pages_open(client):
     assert client.get("/").status_code == 200
-    for group in ["jellyfish", "sharks", "dolphins", "whales"]:
+    for group in ["fish", "dolphins", "sharks", "whales"]:
         assert client.get(f"/group/{group}").status_code == 200
     assert client.get("/group/mermaids").status_code == 404
     assert client.get("/group/little-fish").status_code == 404
@@ -42,7 +42,7 @@ def test_public_pages_open(client):
 
 def test_form_needs_the_password(client):
     assert client.get("/admin").status_code == 302
-    assert client.post("/admin/swimmer", data={"name": "X", "group": "sharks"}).status_code == 302
+    assert client.post("/admin/swimmer", data={"name": "X", "group": "dolphins"}).status_code == 302
     pass_quiz(client)
     assert b"not the password" in client.post("/admin/login", data={"password": "wrong"}).data
     assert client.get("/admin").status_code == 302
@@ -55,46 +55,46 @@ def test_form_is_off_when_no_password_is_set(client, monkeypatch):
 
 def test_add_a_swimmer_and_a_swim(client):
     assert sign_in(client).status_code == 302
-    client.post("/admin/swimmer", data={"name": "Splash", "group": "sharks", "paid": "yes", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = page.split('<option value="')[2].split('"')[0]
     client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-01-02", "event": "25 m free",
                                      "time": "23.41", "dq": "no", "token": token(client)})
-    dolphins = client.get("/group/sharks").get_data(as_text=True)
+    dolphins = client.get("/group/dolphins").get_data(as_text=True)
     assert "Splash" in dolphins and "23.41" in dolphins
 
 
 def test_same_name_twice_in_a_group_is_refused(client):
     sign_in(client)
     for _ in range(2):
-        reply = client.post("/admin/swimmer", data={"name": "Splash", "group": "sharks", "paid": "yes",
+        reply = client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes",
                                                     "token": token(client)}, follow_redirects=True)
     assert "Pick a nickname" in reply.get_data(as_text=True)
 
 
 def test_wrong_event_and_missing_token_are_refused(client):
     sign_in(client)
-    client.post("/admin/swimmer", data={"name": "Pebble", "group": "jellyfish", "paid": "yes", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Pebble", "group": "fish", "paid": "yes", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = page.split('<option value="')[2].split('"')[0]
     reply = client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-01-02", "event": "100 m IM",
                                              "time": "23.41", "token": token(client)}, follow_redirects=True)
     assert "does not swim that event" in reply.get_data(as_text=True)
-    assert client.post("/admin/swimmer", data={"name": "Sneaky", "group": "jellyfish"}).status_code == 400
+    assert client.post("/admin/swimmer", data={"name": "Sneaky", "group": "fish"}).status_code == 400
 
 
 def test_delete_a_swimmer_removes_their_swims_too(client):
     sign_in(client)
-    client.post("/admin/swimmer", data={"name": "Splash", "group": "sharks", "paid": "yes", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = page.split('<option value="')[2].split('"')[0]
     client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
                                      "time": "23.41", "dq": "no", "token": token(client)})
-    assert "Splash" in client.get("/group/sharks").get_data(as_text=True)
+    assert "Splash" in client.get("/group/dolphins").get_data(as_text=True)
     assert client.post(f"/admin/swimmer/{swimmer_id}/delete", data={}).status_code == 400   # no token
     reply = client.post(f"/admin/swimmer/{swimmer_id}/delete", data={"token": token(client)}, follow_redirects=True)
     assert "Deleted Splash" in reply.get_data(as_text=True)
-    dolphins = client.get("/group/sharks").get_data(as_text=True)
+    dolphins = client.get("/group/dolphins").get_data(as_text=True)
     assert "Splash" not in dolphins and "23.41" not in dolphins
 
 
@@ -104,24 +104,24 @@ def test_deleting_needs_the_password(client):
 
 def test_edit_a_swimmer(client):
     sign_in(client)
-    client.post("/admin/swimmer", data={"name": "Splash", "group": "sharks", "paid": "no", "token": token(client)})
-    client.post("/admin/swimmer", data={"name": "Wave", "group": "dolphins", "paid": "yes", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "no", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Wave", "group": "sharks", "paid": "yes", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = re.search(r'form="edit-(\w+)" name="name" value="Splash"', page).group(1)
-    # move Splash up to the Dolphins and switch the trial to paid
+    # move Splash up to the Sharks and switch the trial to paid
     reply = client.post(f"/admin/swimmer/{swimmer_id}/edit", follow_redirects=True,
-                        data={"name": "Splash", "group": "dolphins", "paid": "yes", "token": token(client)})
+                        data={"name": "Splash", "group": "sharks", "paid": "yes", "token": token(client)})
     assert "Saved Splash" in reply.get_data(as_text=True)
-    assert "Splash" in client.get("/group/dolphins").get_data(as_text=True)
-    assert "Splash" not in client.get("/group/sharks").get_data(as_text=True)
+    assert "Splash" in client.get("/group/sharks").get_data(as_text=True)
+    assert "Splash" not in client.get("/group/dolphins").get_data(as_text=True)
     # a name already used in the new group is refused
     reply = client.post(f"/admin/swimmer/{swimmer_id}/edit", follow_redirects=True,
-                        data={"name": "wave", "group": "dolphins", "paid": "yes", "token": token(client)})
+                        data={"name": "wave", "group": "sharks", "paid": "yes", "token": token(client)})
     assert "Pick a nickname" in reply.get_data(as_text=True)
     # and it needs the token and the password
-    assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "sharks"}).status_code == 400
+    assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "dolphins"}).status_code == 400
     client.post("/admin/logout")
-    assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "sharks"}).status_code == 302
+    assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "dolphins"}).status_code == 302
 
 
 def test_home_page_has_an_admin_button(client):
@@ -179,5 +179,7 @@ def test_about_page_opens_from_the_home_page(client):
     assert page.status_code == 200
     words = page.get_data(as_text=True)
     assert "How a Saturday works" in words and "Questions people ask" in words
-    assert "Which group am I?" in words and words.count("<details") == 8
+    assert "Which group am I?" in words and words.count("<details") == 9
     assert "without having to travel" in words
+    assert "double its distance" in words
+    assert "double its distance" in client.get("/rules").get_data(as_text=True)

@@ -27,7 +27,7 @@ QUIZ = [
     {"number": 2, "question": "Which pull request added the Admin button?", "answer": "b",
      "choices": [("a", "Number 2"), ("b", "Number 4"), ("c", "Number 7")]},
     {"number": 3, "question": "Which creature is the youngest age group?", "answer": "c",
-     "choices": [("a", "Whales"), ("b", "Dolphins"), ("c", "Jellyfish")]},
+     "choices": [("a", "Whales"), ("b", "Dolphins"), ("c", "Fish")]},
 ]
 
 
