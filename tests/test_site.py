@@ -221,3 +221,4 @@ def test_home_page_shows_papas_number_and_two_month_seasons(client):
     home = client.get("/").get_data(as_text=True)
     assert 'href="tel:+916282937143"' in home
     assert "1 season = two months" in home and "Every other Saturday" in home
+    assert "₹2,000 a season" in home and "₹1,000" not in home
