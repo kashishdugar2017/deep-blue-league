@@ -18,7 +18,15 @@ def token(client):
         return session["token"]
 
 
+RIGHT_ANSWERS = {"q1": "a", "q2": "b", "q3": "c"}
+
+
+def pass_quiz(client):
+    return client.post("/admin/quiz", data=RIGHT_ANSWERS)
+
+
 def sign_in(client):
+    pass_quiz(client)
     return client.post("/admin/login", data={"password": "test-password"})
 
 
@@ -32,6 +40,7 @@ def test_public_pages_open(client):
 def test_form_needs_the_password(client):
     assert client.get("/admin").status_code == 302
     assert client.post("/admin/swimmer", data={"name": "X", "group": "dolphins"}).status_code == 302
+    pass_quiz(client)
     assert b"not the password" in client.post("/admin/login", data={"password": "wrong"}).data
     assert client.get("/admin").status_code == 302
 
@@ -110,3 +119,46 @@ def test_edit_a_swimmer(client):
     assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "dolphins"}).status_code == 400
     client.post("/admin/logout")
     assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "dolphins"}).status_code == 302
+
+
+def test_home_page_has_an_admin_button(client):
+    assert 'href="/admin"' in client.get("/").get_data(as_text=True)
+
+
+def test_too_many_wrong_passwords_locks_the_form_for_a_while(client):
+    pass_quiz(client)
+    for _ in range(5):
+        assert client.post("/admin/login", data={"password": "wrong"}).status_code == 200
+    reply = client.post("/admin/login", data={"password": "wrong"})
+    assert reply.status_code == 429 and b"Too many wrong tries" in reply.data
+    # even the right password has to wait
+    assert client.post("/admin/login", data={"password": "test-password"}).status_code == 429
+
+
+def test_packing_rules_and_fun_pages_open_from_the_home_page(client):
+    home = client.get("/").get_data(as_text=True)
+    for address, words in [("/packing-list", "PACKING LIST"), ("/rules", "ROLES ON RACE DAY"), ("/fun", "The PB bell")]:
+        assert f'href="{address}"' in home
+        page = client.get(address)
+        assert page.status_code == 200 and words in page.get_data(as_text=True)
+
+
+def test_quiz_comes_before_the_password(client):
+    # the password page will not open until the quiz is passed
+    assert client.get("/admin/login").headers["Location"].endswith("/admin/quiz")
+    assert client.post("/admin/login", data={"password": "test-password"}).headers["Location"].endswith("/admin/quiz")
+    assert client.get("/admin").status_code == 302
+    # one wrong answer is not enough
+    reply = client.post("/admin/quiz", data={"q1": "a", "q2": "b", "q3": "a"})
+    assert b"Not quite" in reply.data
+    assert client.get("/admin/login").status_code == 302
+    # all three right opens the password page, and the password is still needed
+    assert pass_quiz(client).headers["Location"].endswith("/admin/login")
+    assert client.get("/admin/login").status_code == 200
+    assert client.get("/admin").status_code == 302
+
+
+def test_guessing_the_quiz_is_limited_too(client):
+    for _ in range(5):
+        client.post("/admin/quiz", data={"q1": "c", "q2": "c", "q3": "a"})
+    assert client.post("/admin/quiz", data=RIGHT_ANSWERS).status_code == 429
