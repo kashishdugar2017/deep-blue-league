@@ -15,7 +15,7 @@
 <option value="">Pick a swimmer</option>
 {% for key, (name, icon, ages, events) in GROUPS.items() %}
 <optgroup label="{{ icon }} {{ name }}">
-{% for s in swimmers if s.group == key %}<option value="{{ s.id }}">{{ s.name }}{% if not s.paid %} (trial){% endif %}</option>{% endfor %}
+{% for s in swimmers if s.group == key %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
 </optgroup>
 {% endfor %}
 </select></label>
@@ -39,29 +39,25 @@
 <label>Age group <select name="group" required>
 {% for key, (name, icon, ages, events) in GROUPS.items() %}<option value="{{ key }}">{{ icon }} {{ name }} ({{ ages }})</option>{% endfor %}
 </select></label>
-<label>Trial or paid <select name="paid"><option value="no">Free trial</option><option value="yes">Paid</option></select></label>
 <button>Add swimmer</button>
 </form>
 
 <h2>Swimmers</h2>
-<p class="note">Change a name, move a swimmer to a new age group, or switch a trial to paid, then press Save. Move age groups between seasons, not in the middle of one.</p>
+<p class="note">Change a name or move a swimmer to a new age group, then press Save. Move age groups between seasons, not in the middle of one.</p>
 <div class="scroll"><table>
-<tr><th>Swimmer</th><th>Age group</th><th>Trial or paid</th><th></th><th></th></tr>
+<tr><th>Swimmer</th><th>Age group</th><th></th><th></th></tr>
 {% for s in swimmers %}
 <tr>
 <td><input form="edit-{{ s.id }}" name="name" value="{{ s.name }}" maxlength="30" required aria-label="Name"></td>
 <td><select form="edit-{{ s.id }}" name="group" aria-label="Age group">
+{% if s.old_group %}<option value="" selected>Old group: pick a new one</option>{% endif %}
 {% for key, (name, icon, ages, events) in GROUPS.items() %}<option value="{{ key }}"{% if key == s.group %} selected{% endif %}>{{ icon }} {{ name }} ({{ ages }})</option>{% endfor %}
-</select></td>
-<td><select form="edit-{{ s.id }}" name="paid" aria-label="Trial or paid">
-<option value="no"{% if not s.paid %} selected{% endif %}>Free trial</option>
-<option value="yes"{% if s.paid %} selected{% endif %}>Paid</option>
 </select></td>
 <td><form id="edit-{{ s.id }}" method="post" action="{{ url_for('edit_swimmer', swimmer_id=s.id) }}"><input type="hidden" name="token" value="{{ token }}"><button class="save">Save</button></form></td>
 <td><form method="post" action="{{ url_for('delete_swimmer', swimmer_id=s.id) }}" onsubmit="return confirm('Delete {{ s.name }} and all their swims? This cannot be undone.')"><input type="hidden" name="token" value="{{ token }}"><button class="small">Delete</button></form></td>
 </tr>
 {% else %}
-<tr><td colspan="5">No swimmers yet.</td></tr>
+<tr><td colspan="4">No swimmers yet.</td></tr>
 {% endfor %}
 </table></div>
 

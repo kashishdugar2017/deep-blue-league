@@ -26,8 +26,8 @@ QUIZ = [
      "choices": [("a", "Google Cloud Run"), ("b", "Render"), ("c", "GitHub Pages")]},
     {"number": 2, "question": "Which pull request added the Admin button?", "answer": "b",
      "choices": [("a", "Number 2"), ("b", "Number 4"), ("c", "Number 7")]},
-    {"number": 3, "question": "Which age group races in the baby pool?", "answer": "c",
-     "choices": [("a", "Whales"), ("b", "Dolphins"), ("c", "Little Fish")]},
+    {"number": 3, "question": "Which creature is the youngest age group?", "answer": "c",
+     "choices": [("a", "Whales"), ("b", "Dolphins"), ("c", "Fish")]},
 ]
 
 
@@ -158,6 +158,8 @@ def create_app(store=None):
         if not signed_in():
             return redirect(url_for("login"))
         swimmers = sorted(db().swimmers(), key=lambda s: (s["group"], s["name"]))
+        for s in swimmers:
+            s["old_group"] = s["group"] not in league.GROUPS
         names = {s["id"]: s for s in swimmers}
         recent = sorted(db().swims(), key=lambda s: (s["race_day"], s["id"]), reverse=True)[:30]
         for swim in recent:
@@ -182,7 +184,7 @@ def create_app(store=None):
         same = [s for s in db().swimmers() if s["group"] == group_key and s["name"].lower() == name.lower()]
         if same:
             return back(error=f"There is already a {name} in that group. Pick a nickname.")
-        db().add_swimmer({"name": name, "group": group_key, "paid": request.form.get("paid") == "yes",
+        db().add_swimmer({"name": name, "group": group_key, "paid": True,
                           "joined": datetime.date.today().isoformat()})
         return back(message=f"Added {name}.")
 
@@ -224,7 +226,7 @@ def create_app(store=None):
         if same:
             return back(error=f"There is already a {name} in that group. Pick a nickname.")
         db().update_swimmer(swimmer_id, {"name": name, "group": group_key,
-                                         "paid": request.form.get("paid") == "yes"})
+                                         "paid": True})
         return back(message=f"Saved {name}.")
 
     @app.post("/admin/swimmer/<swimmer_id>/delete")
