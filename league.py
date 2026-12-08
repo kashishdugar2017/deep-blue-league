@@ -270,3 +270,36 @@ def group_page(group, swimmers, swims, season):
         "most_pbs": most_pbs if most_pbs and most_pbs["pbs_broken"] > 0 else None,
         "race_days": len({s["race_day"] for s in in_season}),
     }
+
+
+def certificates(swimmers, swims, season):
+    """Every certificate to print for one season.
+
+    PB and record certificates for each paid swimmer's PBs and records this
+    season, newest first, then the Most Improved and Most PBs Broken awards
+    for each group.
+    """
+    by_id = {s["id"]: s for s in swimmers}
+    pb_ids = find_pbs(swims)
+    _records, record_ids = find_records(swimmers, swims)
+    swims_now = sorted((s for s in swims if season_of(s["race_day"]) == season),
+                       key=lambda s: (s["race_day"], s["id"]), reverse=True)
+    found = []
+    for kind, ids in (("record", record_ids), ("pb", pb_ids)):
+        for swim in swims_now:
+            swimmer = by_id.get(swim["swimmer"])
+            if swim["id"] in ids and swimmer and swimmer["paid"]:
+                found.append({"kind": kind, "key": swim["id"], "name": swimmer["name"],
+                              "group": swim_group(swim, by_id), "event": swim["event"],
+                              "time": format_time(swim["time"]), "race_day": swim["race_day"]})
+    for group in GROUPS:
+        page = group_page(group, swimmers, swims, season)
+        if page["most_improved"]:
+            row = page["most_improved"]
+            found.append({"kind": "improved", "key": group, "name": row["name"], "group": group,
+                          "value": "%.1f%% faster" % row["improved"]})
+        if page["most_pbs"]:
+            row = page["most_pbs"]
+            found.append({"kind": "most-pbs", "key": group, "name": row["name"], "group": group,
+                          "value": "%d PB%s" % (row["pbs_broken"], "" if row["pbs_broken"] == 1 else "s")})
+    return found

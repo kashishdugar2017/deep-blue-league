@@ -306,3 +306,24 @@ def test_a_full_group_says_so(client):
 def test_a_grown_up_can_sign_up_themselves(client):
     page = join_form(client, name="Ravi", age="18", parent="Ravi").get_data(as_text=True)
     assert "Ravi will swim with the Whales" in page
+
+
+def test_certificates_for_pbs_records_and_awards(client):
+    sign_in(client)
+    client.post("/admin/swimmer", data={"token": token(client), "name": "Splash", "group": "dolphins"})
+    splash = re.search(r'/admin/swimmer/(\w+)/edit', client.get("/admin").get_data(as_text=True)).group(1)
+    for day, time in (("2027-03-20", "25.00"), ("2027-04-03", "24.00")):
+        client.post("/admin/swim", data={"token": token(client), "race_day": day, "swimmer": splash,
+                                         "event": "25 m free", "time": time, "dq": "no"})
+    page = client.get("/admin/certificates").get_data(as_text=True)
+    for title in ("PERSONAL BEST", "LEAGUE RECORD", "MOST IMPROVED", "MOST PBs BROKEN"):
+        assert title in page
+    for link in re.findall(r'href="(/admin/certificate/[^"]+)"', page):
+        words = client.get(link).get_data(as_text=True)
+        assert "Splash" in words and "window.print()" in words
+    assert "24.00" in client.get(re.findall(r'href="(/admin/certificate/pb/[^"]+)"', page)[0]).get_data(as_text=True)
+
+
+def test_certificates_are_for_admin_only(client):
+    assert client.get("/admin/certificates").status_code == 302
+    assert client.get("/admin/certificate/pb/anything").status_code == 302

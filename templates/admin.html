@@ -4,6 +4,7 @@
 <div class="top"><a href="{{ url_for('home') }}">← Home</a>
 <form method="post" action="{{ url_for('logout') }}"><button class="small">Sign out</button></form></div>
 <div class="bar"></div>
+<p><a class="signup" href="{{ url_for('certificates') }}">🖨️ Certificates to print</a></p>
 {% if message %}<p class="ok">{{ message }}</p>{% endif %}
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
 

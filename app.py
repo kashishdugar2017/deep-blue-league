@@ -288,6 +288,35 @@ def create_app(store=None):
         db().delete_signup(signup_id)
         return back(message="Sign-up removed.")
 
+    CERTIFICATE_TITLES = {"pb": "PERSONAL BEST", "record": "LEAGUE RECORD",
+                          "improved": "MOST IMPROVED", "most-pbs": "MOST PBs BROKEN"}
+
+    def season_certificates():
+        swims = db().swims()
+        season = current_season(swims)
+        return season, league.certificates(db().swimmers(), swims, season)
+
+    @app.get("/admin/certificates")
+    def certificates():
+        if not signed_in():
+            return redirect(url_for("login"))
+        season, found = season_certificates()
+        return render_template("certificates.html", found=found, titles=CERTIFICATE_TITLES,
+                               season=league.season_name(season))
+
+    @app.get("/admin/certificate/<kind>/<key>")
+    def certificate(kind, key):
+        if not signed_in():
+            return redirect(url_for("login"))
+        season, found = season_certificates()
+        cert = next((c for c in found if c["kind"] == kind and c["key"] == key), None)
+        if cert is None:
+            abort(404)
+        name, icon, ages, _events = league.GROUPS.get(cert["group"], ("", "🌊", "", []))
+        day = datetime.date.fromisoformat(cert["race_day"]) if cert.get("race_day") else None
+        return render_template("certificate.html", cert=cert, title=CERTIFICATE_TITLES[kind],
+                               group=name, icon=icon, day=day, season=league.season_name(season))
+
     @app.post("/admin/swim")
     def add_swim():
         if not signed_in():
