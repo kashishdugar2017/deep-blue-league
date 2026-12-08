@@ -129,7 +129,7 @@ def create_app(store=None):
             age = 0
         group_key = league.group_for_age(age)
         if not name or not parent:
-            return join_page("Please write the swimmer's first name and a parent's first name.", form)
+            return join_page("Please write the swimmer's first name and who we should call.", form)
         if group_key is None:
             return join_page("Please pick the swimmer's age. The league starts at 7.", form)
         if not 10 <= len(digits) <= 13 or any(c not in "+0123456789 -" for c in phone):

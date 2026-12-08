@@ -301,3 +301,8 @@ def test_a_full_group_says_so(client):
     for n in range(12):
         client.post("/admin/swimmer", data={"token": token(client), "name": f"S{n}", "group": "dolphins"})
     assert "Dolphins are full" in join_form(client).get_data(as_text=True)
+
+
+def test_a_grown_up_can_sign_up_themselves(client):
+    page = join_form(client, name="Ravi", age="18", parent="Ravi").get_data(as_text=True)
+    assert "Ravi will swim with the Whales" in page
