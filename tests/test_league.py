@@ -99,7 +99,7 @@ def test_seasons_are_separate_but_pbs_carry_over():
     people = [swimmer("a", "Splash")]
     swims = [swim("1", "a", "2027-02-06", 2500), swim("2", "a", "2027-04-03", 2400)]
     april = by_name(page(people, swims, season="2027-04"))["Splash"]
-    assert april["points"] == 5 + 2 and april["pbs_broken"] == 1
+    assert april["points"] == 5 + 2 + 3 and april["pbs_broken"] == 1  # 1st, PB, record
     assert round(april["improved"], 1) == 4.0
 
 
@@ -122,3 +122,48 @@ def test_a_season_is_two_months():
     assert league.season_of("2027-12-04") == league.season_of("2028-01-15") == "2027-12"
     assert league.season_name("2027-02") == "February–March 2027"
     assert league.season_name("2027-12") == "December 2027–January 2028"
+
+
+def test_season_one_sets_records_but_earns_no_record_points():
+    people = [swimmer("a", "Splash"), swimmer("b", "Wave")]
+    swims = [swim("1", "a", "2027-02-06", 2500), swim("2", "a", "2027-02-20", 2400)]
+    records, broken = league.find_records(people, swims)
+    assert records[("dolphins", "25 m free")]["id"] == "2"
+    assert broken == set()
+
+
+def test_beating_a_record_in_season_two_earns_three_more():
+    people = [swimmer("a", "Splash"), swimmer("b", "Wave")]
+    swims = [swim("1", "a", "2027-03-20", 2400),          # Season 1: the first record
+             swim("2", "b", "2027-04-03", 2600),          # Wave's first swim: baseline
+             swim("3", "b", "2027-04-17", 2350)]          # PB and a new record
+    assert league.find_records(people, swims)[1] == {"3"}
+    result = by_name(page(people, swims, "2027-04"))
+    # Apr 3: Wave 1st (5). Apr 17: 1st (5) + PB (2) + record (3).
+    assert result["Wave"]["points"] == 15
+
+
+def test_two_beat_the_record_on_the_same_day_and_the_fastest_holds_it():
+    people = [swimmer("a", "A"), swimmer("b", "B"), swimmer("c", "C")]
+    swims = [swim("1", "a", "2027-03-20", 2400),
+             swim("2", "b", "2027-04-03", 2300), swim("3", "c", "2027-04-03", 2200)]
+    records, broken = league.find_records(people, swims)
+    assert broken == {"2", "3"}
+    assert records[("dolphins", "25 m free")]["id"] == "3"
+
+
+def test_a_tie_or_dq_does_not_break_a_record():
+    people = [swimmer("a", "A"), swimmer("b", "B")]
+    swims = [swim("1", "a", "2027-03-20", 2400),
+             swim("2", "b", "2027-04-03", 2400), swim("3", "b", "2027-04-17", 2000, dq=True)]
+    records, broken = league.find_records(people, swims)
+    assert broken == set()
+    assert records[("dolphins", "25 m free")]["id"] == "1"
+
+
+def test_records_stay_in_the_group_they_were_swum_in():
+    people = [swimmer("a", "A", group="sharks")]          # moved up to Sharks
+    old = dict(swim("1", "a", "2027-03-20", 2400), group="dolphins")
+    records, _ = league.find_records(people, [old])
+    assert ("dolphins", "25 m free") in records
+    assert ("sharks", "25 m free") not in records

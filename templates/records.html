@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Records · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">🏆</div><div>
+<h1>LEAGUE RECORDS</h1>
+<div class="sub">The fastest time ever in each age group</div>
+</div></div>
+
+{% if started %}
+<p class="note">Break a record and you earn 3 more points, the record bell 🛎️ and a record certificate. New records this season are in yellow.</p>
+{% else %}
+<p class="note">Records start in Season 2 (April–May 2027). Season 1's fastest times become the first records. From Season 2, beat one and you earn 3 more points, the record bell 🛎️ and a record certificate.</p>
+{% endif %}
+
+{% for group in groups %}
+<h2>{{ group.icon }} {{ group.name }} <small>({{ group.ages }})</small></h2>
+<div class="scroll"><table>
+<tr><th>Event</th><th class="n">Time</th><th>Swimmer</th><th>Date</th></tr>
+{% for row in group.rows %}
+<tr><td>{{ row.event }}</td>
+{% if row.time %}<td class="n">{% if row.new %}<span class="new">{{ row.time }}</span>{% else %}{{ row.time }}{% endif %}</td><td>{{ row.name }}</td><td>{{ row.race_day }}</td>
+{% else %}<td class="n">—</td><td colspan="2">Nobody yet</td>{% endif %}</tr>
+{% endfor %}
+</table></div>
+{% endfor %}
+{% endblock %}

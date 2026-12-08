@@ -78,6 +78,14 @@ def create_app(store=None):
         return render_template("group.html", key=group, name=name, icon=icon, ages=ages,
                                events=events, page=page, season=league.season_name(season))
 
+    @app.get("/records")
+    def records():
+        swims = db().swims()
+        season = current_season(swims)
+        return render_template("records.html",
+                               groups=league.records_page(db().swimmers(), swims, season),
+                               started=season >= league.RECORDS_START)
+
     @app.get("/about")
     def about():
         finder = [{"youngest": youngest, "name": league.GROUPS[key][0], "icon": league.GROUPS[key][1],
@@ -211,7 +219,7 @@ def create_app(store=None):
         except ValueError:
             return back(error="Check the date and the time. Times look like 23.41 or 2:08.44.")
         db().add_swim({"swimmer": swimmer["id"], "race_day": race_day, "event": event,
-                       "time": time, "dq": request.form.get("dq") == "yes"})
+                       "group": swimmer["group"], "time": time, "dq": request.form.get("dq") == "yes"})
         return back(message=f"Saved {swimmer['name']}, {event}, {league.format_time(time)}.")
 
     @app.post("/admin/swimmer/<swimmer_id>/edit")
