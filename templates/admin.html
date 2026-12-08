@@ -43,6 +43,17 @@
 <button>Add swimmer</button>
 </form>
 
+<h2>Swimmers</h2>
+<div class="scroll"><table>
+<tr><th>Swimmer</th><th>Age group</th><th>Trial or paid</th><th></th></tr>
+{% for s in swimmers %}
+<tr><td>{{ s.name }}</td><td>{{ GROUPS[s.group][1] }} {{ GROUPS[s.group][0] }}</td><td>{{ 'Paid' if s.paid else 'Free trial' }}</td>
+<td><form method="post" action="{{ url_for('delete_swimmer', swimmer_id=s.id) }}" onsubmit="return confirm('Delete {{ s.name }} and all their swims? This cannot be undone.')"><input type="hidden" name="token" value="{{ token }}"><button class="small">Delete</button></form></td></tr>
+{% else %}
+<tr><td colspan="4">No swimmers yet.</td></tr>
+{% endfor %}
+</table></div>
+
 <h2>Last 30 swims</h2>
 <div class="scroll"><table>
 <tr><th>Date</th><th>Swimmer</th><th>Event</th><th class="n">Time</th><th></th></tr>
