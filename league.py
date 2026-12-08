@@ -17,31 +17,28 @@ BEST_RACE_DAYS = 3
 
 # key: (name, icon, ages, events)
 GROUPS = {
-    "little-fish": ("Little Fish", "🐠", "U4",
-                    ["Parent Carry", "Kickboard 12.5 m", "Assisted swim 12.5 m"]),
-    "turtles": ("Turtles", "🐢", "4–5", ["25 m kick", "25 m free"]),
-    "seals": ("Seals", "🦭", "6–7", ["25 m kick", "25 m free", "25 m back"]),
-    "dolphins": ("Dolphins", "🐬", "8–9",
-                 ["25 m free", "25 m back", "25 m breast", "25 m fly", "50 m free", "100 m IM"]),
-    "octopuses": ("Octopuses", "🐙", "10–11",
-                  ["25 m free", "25 m back", "25 m breast", "25 m fly", "50 m free", "100 m IM"]),
-    "sharks": ("Sharks", "🦈", "12–14",
-               ["50 m free", "50 m back", "50 m breast", "50 m fly", "100 m free", "200 m IM"]),
-    "whales": ("Whales", "🐋", "15+",
+    "jellyfish": ("Jellyfish", "🪼", "7–8",
+                  ["25 m free", "25 m back", "25 m breast", "25 m fly", "50 m free"]),
+    "sharks": ("Sharks", "🦈", "9–10",
+               ["25 m free", "25 m back", "25 m breast", "25 m fly", "50 m free", "100 m IM"]),
+    "dolphins": ("Dolphins", "🐬", "11–12",
+                 ["50 m free", "50 m back", "50 m breast", "50 m fly", "100 m free", "200 m IM"]),
+    "whales": ("Whales", "🐋", "13+",
                ["50 m free", "50 m back", "50 m breast", "50 m fly", "100 m free", "200 m IM"]),
 }
 
 
 # The youngest age in each group, and when that group races on a Saturday.
+# The league starts at age 7.
+YOUNGEST_AGE = 7
 GROUP_AGES = [
-    (0, "little-fish", "9:00"), (4, "turtles", "9:00"), (6, "seals", "9:00"), (8, "dolphins", "9:30"),
-    (10, "octopuses", "9:30"), (12, "sharks", "10:15"), (15, "whales", "10:15"),
+    (7, "jellyfish", "9:00"), (9, "sharks", "9:30"), (11, "dolphins", "10:15"), (13, "whales", "10:15"),
 ]
 
 
 def group_for_age(age):
-    """Your age on the 1st of the month -> your group's key."""
-    key = GROUP_AGES[0][1]
+    """Your age on the 1st of the month -> your group's key, or None if under 7."""
+    key = None
     for youngest, group, _races_at in GROUP_AGES:
         if age >= youngest:
             key = group

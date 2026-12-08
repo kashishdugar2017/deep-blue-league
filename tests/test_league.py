@@ -2,7 +2,7 @@
 import league
 
 
-def swimmer(i, name, paid=True, group="dolphins"):
+def swimmer(i, name, paid=True, group="sharks"):
     return {"id": i, "name": name, "group": group, "paid": paid}
 
 
@@ -11,7 +11,7 @@ def swim(i, who, day, time, event="25 m free", dq=False):
 
 
 def page(swimmers, swims, season="2027-01"):
-    return league.group_page("dolphins", swimmers, swims, season)
+    return league.group_page("sharks", swimmers, swims, season)
 
 
 def by_name(result):
@@ -104,14 +104,13 @@ def test_seasons_are_separate_but_pbs_carry_over():
 
 
 def test_other_groups_do_not_mix():
-    people = [swimmer("a", "Splash"), swimmer("s", "Storm", group="sharks")]
+    people = [swimmer("a", "Splash"), swimmer("s", "Storm", group="whales")]
     result = page(people, [swim("1", "a", "2027-01-02", 2500), swim("2", "s", "2027-01-02", 2000, event="50 m free")])
     assert [r["name"] for r in result["leaderboard"]] == ["Splash"]
 
 
 def test_every_age_has_exactly_one_group():
-    expected = {0: "little-fish", 3: "little-fish", 4: "turtles", 5: "turtles", 6: "seals", 7: "seals",
-                8: "dolphins", 9: "dolphins", 10: "octopuses", 11: "octopuses", 12: "sharks", 14: "sharks",
-                15: "whales", 40: "whales", 80: "whales"}
+    expected = {0: None, 4: None, 6: None, 7: "jellyfish", 8: "jellyfish", 9: "sharks", 10: "sharks",
+                11: "dolphins", 12: "dolphins", 13: "whales", 15: "whales", 40: "whales", 80: "whales"}
     for age, group in expected.items():
         assert league.group_for_age(age) == group

@@ -10,11 +10,11 @@
 
 <div class="cards">
 <div class="fun wide"><span class="e">🏊</span><div><h2>What is the Deep Blue League?</h2>
-<p>A swim league that meets every Saturday morning. You race people your own age, in events that suit your age, and you try to beat your own best times. It is for every age and every speed, from babies to grown-ups. <b>Anyone is welcome.</b></p></div></div>
+<p>A swim league that meets every Saturday morning. You race people your own age, in events that suit your age, and you try to beat your own best times. It is for every swimmer aged 7 and up, from beginners to grown-ups. <b>Every speed is welcome.</b></p></div></div>
 
 <div class="fun wide plain"><span class="e">💡</span><div><h2>Why it started</h2>
 <blockquote class="why">"I wanted to allow everyone to compete and enjoy swimming, and have a place they can compete every week without having to travel."<cite>Kashish, founder</cite></blockquote>
-<p>So the league has a group for every age, and you can win something without being the fastest in the pool.</p></div></div>
+<p>So the league has four age groups from age 7, and you can win something without being the fastest in the pool.</p></div></div>
 </div>
 
 <h2>Which group am I?</h2>
@@ -31,9 +31,9 @@
 <div class="scroll"><table class="wrap-cells">
 <tr><th>Time</th><th>What happens</th></tr>
 <tr><td>8:00</td><td>The pool opens. Find your age group's corner, put your mat down and warm up.</td></tr>
-<tr><td>9:00</td><td>🐠 Little Fish race with a parent in the baby pool. 🐢 Turtles and 🦭 Seals race in the main pool.</td></tr>
-<tr><td>9:30</td><td>🐬 Dolphins and 🐙 Octopuses race.</td></tr>
-<tr><td>10:15</td><td>🦈 Sharks and 🐋 Whales race.</td></tr>
+<tr><td>9:00</td><td>🪼 Jellyfish race.</td></tr>
+<tr><td>9:30</td><td>🦈 Sharks race.</td></tr>
+<tr><td>10:15</td><td>🐬 Dolphins and 🐋 Whales race.</td></tr>
 <tr><td>11:00</td><td>Racing ends. Certificates and cheer cards, then tidy up.</td></tr>
 <tr><td>Later that day</td><td>The times go on this website, and the leaderboards update.</td></tr>
 </table></div>
@@ -51,8 +51,8 @@
 <div class="cards">
 <details class="rule"><summary>I'm slow. Can I still join?</summary><p>Yes. You race against your own best time. Even if your 25 m free takes a whole minute, you are welcome, and you can still win Most Improved.</p></details>
 <details class="rule"><summary>Do I need to know every stroke?</summary><p>No. Swim the events you can. You get points for each race you swim.</p></details>
-<details class="rule"><summary>Can grown-ups race?</summary><p>Yes. Everyone aged 15 and over is a Whale, parents included.</p></details>
-<details class="rule"><summary>My child is a toddler. Is it safe?</summary><p>Little Fish race in the baby pool with their own parent, who holds them or stays within arm's reach the whole time. A lifeguard watches the water all morning.</p></details>
+<details class="rule"><summary>Can grown-ups race?</summary><p>Yes. Everyone aged 13 and over is a Whale, parents included.</p></details>
+<details class="rule"><summary>My child is under 7. Can they join?</summary><p>Not yet. The league starts at age 7. Younger brothers and sisters are welcome to come and cheer from the non-racers corner.</p></details>
 <details class="rule"><summary>What does it cost?</summary><p>Your first month is a free trial. After that it is ₹1,000 a season, with a discount for families.</p></details>
 <details class="rule"><summary>What do I bring?</summary><p>See the <a href="{{ url_for('packing') }}">Packing List</a>. You can tick things off as you pack.</p></details>
 <details class="rule"><summary>Where is it, and how do I join?</summary><p>The pool and the sign-up details will be announced here soon. The first race day is planned for Saturday 6 February 2027.</p></details>
@@ -65,6 +65,11 @@
   var result = document.getElementById("finder-result");
   function show() {
     var age = parseInt(box.value, 10);
+    if (!isNaN(age) && age >= 0 && age < groups[0].youngest) {
+      result.className = "finder-result";
+      result.textContent = "The league starts at age " + groups[0].youngest + ". Come and cheer until then!";
+      return;
+    }
     if (isNaN(age) || age < 0 || age > 110) {
       result.className = "finder-result";
       result.textContent = "Your group will appear here.";

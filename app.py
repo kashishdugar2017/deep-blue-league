@@ -26,8 +26,8 @@ QUIZ = [
      "choices": [("a", "Google Cloud Run"), ("b", "Render"), ("c", "GitHub Pages")]},
     {"number": 2, "question": "Which pull request added the Admin button?", "answer": "b",
      "choices": [("a", "Number 2"), ("b", "Number 4"), ("c", "Number 7")]},
-    {"number": 3, "question": "Which age group races in the baby pool?", "answer": "c",
-     "choices": [("a", "Whales"), ("b", "Dolphins"), ("c", "Little Fish")]},
+    {"number": 3, "question": "Which creature is the youngest age group?", "answer": "c",
+     "choices": [("a", "Whales"), ("b", "Dolphins"), ("c", "Jellyfish")]},
 ]
 
 
@@ -158,6 +158,8 @@ def create_app(store=None):
         if not signed_in():
             return redirect(url_for("login"))
         swimmers = sorted(db().swimmers(), key=lambda s: (s["group"], s["name"]))
+        for s in swimmers:
+            s["old_group"] = s["group"] not in league.GROUPS
         names = {s["id"]: s for s in swimmers}
         recent = sorted(db().swims(), key=lambda s: (s["race_day"], s["id"]), reverse=True)[:30]
         for swim in recent:

@@ -51,6 +51,7 @@
 <tr>
 <td><input form="edit-{{ s.id }}" name="name" value="{{ s.name }}" maxlength="30" required aria-label="Name"></td>
 <td><select form="edit-{{ s.id }}" name="group" aria-label="Age group">
+{% if s.old_group %}<option value="" selected>Old group: pick a new one</option>{% endif %}
 {% for key, (name, icon, ages, events) in GROUPS.items() %}<option value="{{ key }}"{% if key == s.group %} selected{% endif %}>{{ icon }} {{ name }} ({{ ages }})</option>{% endfor %}
 </select></td>
 <td><select form="edit-{{ s.id }}" name="paid" aria-label="Trial or paid">

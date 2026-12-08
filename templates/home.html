@@ -3,7 +3,7 @@
 <div class="top"><span></span><a class="admin" href="{{ url_for('admin') }}">🔒 Admin</a></div>
 <h1>DEEP BLUE LEAGUE</h1>
 <div class="bar"></div>
-<p class="desc"><b class="n">Deep Blue League</b> is a Saturday swim league for every age and every speed, from babies to grown-ups. Race people your age, beat your times, earn points. Your first month is free. <b>ANYONE IS WELCOME.</b></p>
+<p class="desc"><b class="n">Deep Blue League</b> is a Saturday swim league for every swimmer aged 7 and up, from beginners to grown-ups. Race people your age, beat your times, earn points. Your first month is free. <b>EVERY SPEED IS WELCOME.</b></p>
 <nav class="tabs">
 {% for key, (name, icon, ages, events) in GROUPS.items() %}
 <a class="tab" href="{{ url_for('group', group=key) }}">{{ ages }}<span class="i">{{ icon }}</span>{{ name }}</a>
