@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Thank you · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">{{ icon }}</div><div>
+<h1>THANK YOU!</h1>
+<div class="sub">{{ name }} will swim with the {{ group }}</div>
+</div></div>
+<p>We will call {{ parent }} soon to take the ₹2,000 fee. Once it is paid, {{ name }} is in the league and gets a {{ group }} swim cap.</p>
+<p><a href="{{ url_for('packing') }}">See what to bring on race day →</a></p>
+{% endblock %}

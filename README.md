@@ -1,43 +1,53 @@
 # Deep Blue League
 
-A Saturday swim league for every age and every speed, from babies to grown-ups.
-Race people your age, beat your own times, earn points. Anyone is welcome.
+A Saturday swim league for every swimmer aged 7 and up, from beginners to grown-ups.
+Race people your age, beat your own times, earn points. Every speed is welcome.
 
-Planned by Kashish. Season 1 is planned for February 2027.
+Founded and designed by Kashish. Season 1 starts on Saturday 6 February 2027.
 
-## What is in this repo
-
-| File | What it is |
-|---|---|
-| `Deep Blue League Public Plan.pdf` | The full plan: age groups, events, points, rules, race day jobs and the website |
-| `Deep Blue League Home Page.png` | A picture of the home page design |
-| `Deep Blue League Dolphins Page.png` | An age group page: leaderboard and PBs |
-| `Deep Blue League Records Page_1.png` | League records, and PBs broken last Saturday |
-| `Deep Blue League Packing List Page.png` | What to bring on race day |
-| `Deep Blue League Rules Page.png` | Rules, and roles on race day |
-| `Deep Blue League Fun Page_1.png` | The bells, cheer cards, dress-up day and the relay |
+**Website:** https://deep-blue-league-917811303105.asia-south1.run.app/
 
 ## The league in short
 
-- **Every Saturday**, races 9 to 11 am. One season is one month, and your best 3 race days count.
-- **7 age groups**, each with its own icon: Little Fish (U4), Turtles (4–5), Seals (6–7), Dolphins (8–9), Octopuses (10–11), Sharks (12–14) and Whales (15+).
-- **Points:** 1st = 5, 2nd = 3, 3rd = 1, and +2 for a new PB.
-- **Awards per group:** overall winner, Most Improved (in percent) and Most PBs Broken.
-- **A PB bell** rings and a certificate is given every time a PB is broken.
-- **A record bell** rings when someone breaks a league record.
-- **First month free.**
+- **Every other Saturday**, races 9 to 11 am. One season is two months (February–March, April–May, and so on). Your best 3 race days count.
+- **Four age groups.** Your age on the first day of the season decides your group.
+
+  | Ages | Group | Events | Races at |
+  |---|---|---|---|
+  | 7–8 | Fish 🐠 | 25 m of all four strokes, 50 m free | 9:00 |
+  | 9–10 | Dolphins 🐬 | 25 m of all four strokes, 50 m free, 100 m IM | 9:30 |
+  | 11–12 | Sharks 🦈 | 50 m of all four strokes, 100 m free, 200 m IM | 10:15 |
+  | 13+ | Whales 🐋 | 50 m of all four strokes, 100 m free, 200 m IM | 10:15 |
+
+- **Double the distance:** to enter a race, you must be able to swim double its distance.
+- **Points:** 1st = 5, 2nd = 3, 3rd = 1. +2 for a new PB. +3 for a new league record, from Season 2.
+- **Awards in every group:** overall winner, Most Improved (in percent) and Most PBs Broken.
+- **The PB bell** rings for every PB. **The record bell** rings for every league record.
+- **₹2,000 a season**, paid when you join. No free trial. Family discount: ₹100 off for 3 swimmers, ₹200 off for 4.
+- **At most 12 swimmers** in each group.
+- Every swimmer gets a cap with their group's creature and a "Race well" note.
 
 ## The website
 
-Version 0 is the leaderboard: one table per age group, showing name or nickname, event, PB and points.
+| Page | What it shows |
+|---|---|
+| Home | The four groups, the next race day, and the Sign up button |
+| Fish, Dolphins, Sharks, Whales | Each group's leaderboard and PBs |
+| Records | The fastest time ever in each group and event |
+| About | What the league is, which group you are in, and questions |
+| Packing List | What to bring, with boxes to tick |
+| Rules / Roles | The rules, and the jobs on race day |
+| Fun | The bells, dress-up day and the relay |
+| Sign up | A form for families who want to join |
+| Admin | Password-protected: race times, swimmers and sign-ups |
 
-Pages planned: Home, a page for each age group, Records, Packing List, Rules / Roles and Fun.
+It is a small Flask app. On Google Cloud it runs on Cloud Run and keeps its data in Firestore. Every merge to `main` goes live by itself. See `BUILD.md` to run it on a laptop.
 
 ## Status
 
 - [x] Plan written
-- [x] Home page designed
-- [x] Age group page designed
-- [x] Records, Packing List, Rules and Fun pages designed
+- [x] Website live: leaderboards, PBs, records, sign-ups
 - [ ] Pool confirmed
-- [ ] Version 0 built
+- [ ] Season 1: first race day on 6 February 2027
+
+The picture files and `Deep Blue League Public Plan.pdf` are the first designs, from before the age groups and seasons changed. The website is the latest version.

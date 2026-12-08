@@ -18,6 +18,10 @@ from store import make_store
 SEASON_ONE_START = datetime.date(2027, 2, 6)
 MAX_WRONG_PASSWORDS = 5
 LOCK_SECONDS = 60
+MAX_PER_GROUP = 12
+MAX_SIGNUPS_PER_HOUR = 5     # from one visitor, to stop spam
+MAX_WAITING_SIGNUPS = 300
+AGES = list(range(7, 18))    # 7 to 17, then "18 or older"
 
 # The quiz in front of the password. It is a doormat, not a lock: this repo
 # is public, so anyone can read the answers. The password is the real lock.
@@ -85,6 +89,62 @@ def create_app(store=None):
         return render_template("records.html",
                                groups=league.records_page(db().swimmers(), swims, season),
                                started=season >= league.RECORDS_START)
+
+    # ---------- signing up ----------
+
+    signup_times = {}  # visitor address -> times of recent sign-ups
+
+    def join_token():
+        if "join_token" not in session:
+            session["join_token"] = secrets.token_hex(16)
+        return session["join_token"]
+
+    def join_page(error=None, form=None, status=200):
+        return render_template("join.html", ages=AGES, token=join_token(), error=error,
+                               form=form or {}, first_race=SEASON_ONE_START), status
+
+    @app.get("/join")
+    def join():
+        return join_page()
+
+    @app.post("/join")
+    def send_join():
+        if not hmac.compare_digest(request.form.get("token", ""), session.get("join_token", "")):
+            abort(400)
+        form = request.form
+        if form.get("website"):          # a hidden box only robots fill in
+            return redirect(url_for("home"))
+        recent = [t for t in signup_times.get(visitor(), []) if time.time() - t < 3600]
+        signup_times[visitor()] = recent
+        if len(recent) >= MAX_SIGNUPS_PER_HOUR or len(db().signups()) >= MAX_WAITING_SIGNUPS:
+            return join_page("Too many sign-ups just now. Please call us instead.", form, 429)
+
+        name = " ".join(form.get("name", "").split())[:30]
+        parent = " ".join(form.get("parent", "").split())[:30]
+        phone = form.get("phone", "").strip()[:20]
+        digits = "".join(c for c in phone if c.isdigit())
+        try:
+            age = int(form.get("age", ""))
+        except ValueError:
+            age = 0
+        group_key = league.group_for_age(age)
+        if not name or not parent:
+            return join_page("Please write the swimmer's first name and a parent's first name.", form)
+        if group_key is None:
+            return join_page("Please pick the swimmer's age. The league starts at 7.", form)
+        if not 10 <= len(digits) <= 13 or any(c not in "+0123456789 -" for c in phone):
+            return join_page("Please check the phone number.", form)
+        if form.get("double") != "yes" or form.get("fee") != "yes":
+            return join_page("Please tick both boxes at the bottom.", form)
+        if sum(1 for s in db().swimmers() if s["group"] == group_key) >= MAX_PER_GROUP:
+            return join_page(f"Sorry, the {league.GROUPS[group_key][0]} are full this season. Call us to go on the waiting list.", form)
+
+        signup_times[visitor()].append(time.time())
+        db().add_signup({"name": name, "age": age, "group": group_key, "parent": parent,
+                         "phone": phone, "sent": datetime.date.today().isoformat()})
+        name_of_group, icon, _ages, _events = league.GROUPS[group_key]
+        return render_template("joined.html", name=name, parent=parent,
+                               group=name_of_group, icon=icon)
 
     @app.get("/about")
     def about():
@@ -179,7 +239,8 @@ def create_app(store=None):
         for swim in recent:
             swim["shown"] = league.format_time(swim["time"])
             swim["name"] = names.get(swim["swimmer"], {}).get("name", "?")
-        return render_template("admin.html", swimmers=swimmers, recent=recent,
+        signups = sorted(db().signups(), key=lambda s: (s["sent"], s["id"]))
+        return render_template("admin.html", swimmers=swimmers, recent=recent, signups=signups,
                                today=next_race_day().isoformat(), token=session["token"],
                                message=request.args.get("message"), error=request.args.get("error"))
 
@@ -201,6 +262,31 @@ def create_app(store=None):
         db().add_swimmer({"name": name, "group": group_key, "paid": True,
                           "joined": datetime.date.today().isoformat()})
         return back(message=f"Added {name}.")
+
+    @app.post("/admin/signup/<signup_id>/add")
+    def accept_signup(signup_id):
+        if not signed_in():
+            return redirect(url_for("login"))
+        check_token()
+        signup = next((s for s in db().signups() if s["id"] == signup_id), None)
+        if signup is None:
+            return back(error="That sign-up is gone.")
+        name = " ".join(request.form.get("name", signup["name"]).split())[:30]
+        same = [s for s in db().swimmers() if s["group"] == signup["group"] and s["name"].lower() == name.lower()]
+        if not name or same:
+            return back(error=f"There is already a {name} in that group. Change the name to a nickname first.")
+        db().add_swimmer({"name": name, "group": signup["group"], "paid": True,
+                          "joined": datetime.date.today().isoformat()})
+        db().delete_signup(signup_id)
+        return back(message=f"{name} has paid and is in the league.")
+
+    @app.post("/admin/signup/<signup_id>/delete")
+    def delete_signup(signup_id):
+        if not signed_in():
+            return redirect(url_for("login"))
+        check_token()
+        db().delete_signup(signup_id)
+        return back(message="Sign-up removed.")
 
     @app.post("/admin/swim")
     def add_swim():

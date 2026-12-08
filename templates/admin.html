@@ -7,6 +7,26 @@
 {% if message %}<p class="ok">{{ message }}</p>{% endif %}
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
 
+{% if signups %}
+<h2>Sign-ups waiting ({{ signups|length }})</h2>
+<p class="note">Call the parent. When they have paid, press "Paid: add". You can change the name to a nickname first.</p>
+<div class="scroll"><table>
+<tr><th>Swimmer</th><th>Age</th><th>Group</th><th>Parent</th><th>Phone</th><th>Sent</th><th></th><th></th></tr>
+{% for s in signups %}
+<tr>
+<td><input form="add-{{ s.id }}" name="name" value="{{ s.name }}" maxlength="30" required aria-label="Name"></td>
+<td>{{ s.age }}{% if s.age == 18 %}+{% endif %}</td>
+<td>{{ GROUPS[s.group][1] }} {{ GROUPS[s.group][0] }}</td>
+<td>{{ s.parent }}</td>
+<td><a href="tel:{{ s.phone|replace(' ', '') }}">{{ s.phone }}</a></td>
+<td>{{ s.sent }}</td>
+<td><form id="add-{{ s.id }}" method="post" action="{{ url_for('accept_signup', signup_id=s.id) }}"><input type="hidden" name="token" value="{{ token }}"><button class="save">Paid: add</button></form></td>
+<td><form method="post" action="{{ url_for('delete_signup', signup_id=s.id) }}" onsubmit="return confirm('Remove this sign-up?')"><input type="hidden" name="token" value="{{ token }}"><button class="small">Remove</button></form></td>
+</tr>
+{% endfor %}
+</table></div>
+{% endif %}
+
 <form class="box" method="post" action="{{ url_for('add_swim') }}">
 <h2>Add a swim</h2>
 <input type="hidden" name="token" value="{{ token }}">
