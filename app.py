@@ -184,7 +184,7 @@ def create_app(store=None):
         same = [s for s in db().swimmers() if s["group"] == group_key and s["name"].lower() == name.lower()]
         if same:
             return back(error=f"There is already a {name} in that group. Pick a nickname.")
-        db().add_swimmer({"name": name, "group": group_key, "paid": request.form.get("paid") == "yes",
+        db().add_swimmer({"name": name, "group": group_key, "paid": True,
                           "joined": datetime.date.today().isoformat()})
         return back(message=f"Added {name}.")
 
@@ -226,7 +226,7 @@ def create_app(store=None):
         if same:
             return back(error=f"There is already a {name} in that group. Pick a nickname.")
         db().update_swimmer(swimmer_id, {"name": name, "group": group_key,
-                                         "paid": request.form.get("paid") == "yes"})
+                                         "paid": True})
         return back(message=f"Saved {name}.")
 
     @app.post("/admin/swimmer/<swimmer_id>/delete")

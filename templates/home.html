@@ -3,7 +3,7 @@
 <div class="top"><span></span><a class="admin" href="{{ url_for('admin') }}">🔒 Admin</a></div>
 <h1>DEEP BLUE LEAGUE</h1>
 <div class="bar"></div>
-<p class="desc"><b class="n">Deep Blue League</b> is a Saturday swim league for every swimmer aged 7 and up, from beginners to grown-ups. Race people your age, beat your times, earn points. Your first month is free. <b>EVERY SPEED IS WELCOME.</b></p>
+<p class="desc"><b class="n">Deep Blue League</b> is a Saturday swim league for every swimmer aged 7 and up, from beginners to grown-ups. Race people your age, beat your times, earn points. <b>EVERY SPEED IS WELCOME.</b></p>
 <nav class="tabs">
 {% for key, (name, icon, ages, events) in GROUPS.items() %}
 <a class="tab" href="{{ url_for('group', group=key) }}">{{ ages }}<span class="i">{{ icon }}</span>{{ name }}</a>
@@ -24,9 +24,9 @@
 <div>Call us: number coming soon</div>
 <div>Anybody can help or swim</div>
 <div>Every Saturday: races 9–11 am</div>
-<div>1st month = free</div>
-<div>2nd season (paid) = kit</div>
+<div>₹1,000 a season, paid when you join</div>
+<div>Kit from Season 2</div>
 <div>Location: to be confirmed</div>
-<div>Payment: ₹1,000 per season · family discounts</div>
+<div>Family discounts</div>
 </div>
 {% endblock %}

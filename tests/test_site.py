@@ -108,7 +108,7 @@ def test_edit_a_swimmer(client):
     client.post("/admin/swimmer", data={"name": "Wave", "group": "sharks", "paid": "yes", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = re.search(r'form="edit-(\w+)" name="name" value="Splash"', page).group(1)
-    # move Splash up to the Sharks and switch the trial to paid
+    # move Splash up to the Sharks
     reply = client.post(f"/admin/swimmer/{swimmer_id}/edit", follow_redirects=True,
                         data={"name": "Splash", "group": "sharks", "paid": "yes", "token": token(client)})
     assert "Saved Splash" in reply.get_data(as_text=True)
@@ -183,3 +183,17 @@ def test_about_page_opens_from_the_home_page(client):
     assert "without having to travel" in words
     assert "double its distance" in words
     assert "double its distance" in client.get("/rules").get_data(as_text=True)
+
+
+def test_there_is_no_free_trial(client):
+    for address in ["/", "/about", "/rules"]:
+        assert "free trial" not in client.get(address).get_data(as_text=True).replace("There is no free trial", "")
+    sign_in(client)
+    assert "Free trial" not in client.get("/admin").get_data(as_text=True)
+    # a new swimmer is always paid, so they score points straight away
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "no", "token": token(client)})
+    page = client.get("/admin").get_data(as_text=True)
+    swimmer_id = page.split('<option value="')[2].split('"')[0]
+    client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
+                                     "time": "23.41", "dq": "no", "token": token(client)})
+    assert '<td class="n pts">5</td>' in client.get("/group/dolphins").get_data(as_text=True)
