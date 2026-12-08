@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Packing List · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">🎒</div><div>
+<h1>PACKING LIST</h1>
+<div class="sub">Tick it off the night before, and put your bag by the door</div>
+</div></div>
+<div class="items">
+<div class="item"><span class="box"></span><span class="e">🧘</span>Mat<span class="q">× 1</span></div>
+<div class="item"><span class="box"></span><span class="e">🩱</span>Swimsuits<span class="q">× 2</span></div>
+<div class="item"><span class="box"></span><span class="e">🏖️</span>Towels<span class="q">× 2</span></div>
+<div class="item"><span class="box"></span><span class="e">🥽</span>Goggles<span class="q">× 2</span></div>
+<div class="item"><span class="box"></span><span class="e">🏊</span>Swim caps<span class="q">× 2</span></div>
+<div class="item"><span class="box"></span><span class="e">💧</span>Water bottle<span class="q">× 1</span></div>
+<div class="item"><span class="box"></span><span class="e">🍌</span>Bananas or dates<span class="q">snack</span></div>
+<div class="item"><span class="box"></span><span class="e">🍇</span>Grapes or dried mango<span class="q">snack</span></div>
+<div class="item"><span class="box"></span><span class="e">🧁</span>Mug cake or cheese sandwich<span class="q">snack</span></div>
+<div class="item"><span class="box"></span><span class="e">🍱</span>Packed lunch<span class="q">lunch</span></div>
+</div>
+<div class="cards">
+<div class="info"><b>Why a mat?</b>Everyone's mats together make our sitting area, next to your age group's corner.</div>
+<div class="info"><b>Food rule</b>All food at the league is lacto-vegetarian: no meat, fish or eggs. Dairy is fine.</div>
+<div class="info"><b>Snack tip</b>Eat something small before you race and something bigger after. Keep lunch for when your races are done.</div>
+<div class="info"><b>Lunch ideas</b>Curd rice, idli, a cheese sandwich, or roti with paneer.</div>
+</div>
+{% endblock %}

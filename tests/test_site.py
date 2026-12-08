@@ -123,3 +123,11 @@ def test_too_many_wrong_passwords_locks_the_form_for_a_while(client):
     assert reply.status_code == 429 and b"Too many wrong tries" in reply.data
     # even the right password has to wait
     assert client.post("/admin/login", data={"password": "test-password"}).status_code == 429
+
+
+def test_packing_rules_and_fun_pages_open_from_the_home_page(client):
+    home = client.get("/").get_data(as_text=True)
+    for address, words in [("/packing-list", "PACKING LIST"), ("/rules", "ROLES ON RACE DAY"), ("/fun", "The PB bell")]:
+        assert f'href="{address}"' in home
+        page = client.get(address)
+        assert page.status_code == 200 and words in page.get_data(as_text=True)

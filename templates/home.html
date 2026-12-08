@@ -8,6 +8,9 @@
 {% for key, (name, icon, ages, events) in GROUPS.items() %}
 <a class="tab" href="{{ url_for('group', group=key) }}">{{ ages }}<span class="i">{{ icon }}</span>{{ name }}</a>
 {% endfor %}
+<a class="tab extra" href="{{ url_for('packing') }}">&nbsp;<span class="i">🎒</span>Packing List</a>
+<a class="tab extra" href="{{ url_for('rules') }}">&nbsp;<span class="i">📋</span>Rules / Roles</a>
+<a class="tab extra" href="{{ url_for('fun') }}">&nbsp;<span class="i">🔔</span>Fun</a>
 </nav>
 <div class="next">
 <div class="g">GET READY: <span>NEXT RACE ON {{ next_race.strftime('%-d %b').upper() }}</span></div>

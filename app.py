@@ -61,6 +61,18 @@ def create_app(store=None):
         return render_template("group.html", key=group, name=name, icon=icon, ages=ages,
                                events=events, page=page, season=season_date)
 
+    @app.get("/packing-list")
+    def packing():
+        return render_template("packing.html")
+
+    @app.get("/rules")
+    def rules():
+        return render_template("rules.html")
+
+    @app.get("/fun")
+    def fun():
+        return render_template("fun.html")
+
     # ---------- the private form ----------
 
     def password():

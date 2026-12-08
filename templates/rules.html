@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Rules and Roles · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">📋</div><div>
+<h1>RULES / ROLES</h1>
+<div class="sub">The same rules for everyone, and a job for every family</div>
+</div></div>
+<div class="cards">
+<div class="rule"><h2>Points</h2>
+<div class="points"><div><b>5</b>1st place</div><div><b>3</b>2nd place</div><div><b>1</b>3rd place</div><div class="gold"><b>+2</b>new PB</div><div class="sky"><b>+3</b>league record</div></div>
+<ul><li>A tie: both swimmers get the same points, and the next swimmer skips a place.</li></ul></div>
+<div class="rule"><h2>PBs and records</h2><ul>
+<li>Your first swim in an event sets your baseline.</li>
+<li>From your second swim, beating your best earns +2, the bell and a certificate.</li>
+<li>Season 1 is the PB-setting month.</li>
+<li>A league record is the fastest time ever in your age group. Breaking one earns +3 more, the record bell and a record certificate.</li>
+<li>Records start in Season 2.</li></ul></div>
+<div class="rule"><h2>Seasons</h2><ul>
+<li>One season is one month. Your best 3 race days count.</li>
+<li>Your age on the 1st of the month decides your group for the whole season.</li>
+<li>At most 12 swimmers in each age group.</li></ul></div>
+<div class="rule"><h2>Awards, in every age group</h2><ul>
+<li><b>Overall winner:</b> the most points.</li>
+<li><b>Most Improved:</b> the biggest drop in percent, averaged across your events.</li>
+<li><b>Most PBs Broken.</b></li>
+<li>If you are the only swimmer in your group, you still win.</li></ul></div>
+<div class="rule"><h2>In the water</h2><ul>
+<li>False start or wrong stroke: disqualified, no points.</li>
+<li><b>Turtles and Seals:</b> one restart after a false start. You may hold the lane rope for up to 15 seconds, and standing up is fine. Parents cheer from the non-racers corner.</li>
+<li><b>Little Fish:</b> you race with your own parent, who holds you or stays within arm's reach the whole time.</li></ul></div>
+<div class="rule"><h2>Joining</h2><ul>
+<li>Your first month is a free trial: race and get times, with no kit or awards. One trial each.</li>
+<li>Trial swimmers still take their place in each race, but earn no points.</li>
+<li>After that, ₹1,000 a season: points, awards, certificates and the kit.</li>
+<li>Family discount: ₹100 off for 3 swimmers, ₹200 off for 4, and so on.</li>
+<li>Sign up at least 10 days before the season starts.</li>
+<li>First names only. Two swimmers with the same name each pick a nickname.</li></ul></div>
+</div>
+<h2 class="roles">ROLES ON RACE DAY</h2>
+<div class="scroll"><table class="wrap-cells">
+<tr><th>Job</th><th>Who</th></tr>
+<tr><td>Head timer, writes down every time</td><td>The league organiser</td></tr>
+<tr><td>Starter</td><td>A volunteer swim parent</td></tr>
+<tr><td>Lane timers, one per lane</td><td>Waiting swimmers and parents, taking turns</td></tr>
+<tr><td>Clerk of course, at the mats</td><td>A volunteer parent</td></tr>
+<tr><td>Baby pool judge</td><td>A volunteer who is not in the water</td></tr>
+<tr><td>PB bell ringer</td><td>A volunteer swimmer, when not racing</td></tr>
+<tr><td>Certificates and cheer cards</td><td>Volunteers</td></tr>
+<tr><td>Watching the water</td><td>The lifeguard, and nothing else</td></tr>
+</table></div>
+<p class="note">Every family picks one job when they sign up.</p>
+{% endblock %}
