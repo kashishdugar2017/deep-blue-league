@@ -75,7 +75,7 @@ form.quiz fieldset { border:2px solid var(--blue); border-radius:10px; padding:1
 form.quiz legend { font-weight:700; padding:0 6px; color:var(--navy); }
 label.choice { display:flex; align-items:center; gap:10px; font-weight:400; font-size:1rem; padding:4px 0; }
 label.choice input { width:auto; }
-.tabs.more { grid-template-columns:repeat(3,1fr); margin-top:8px; }
+.tabs.more { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-top:8px; }
 .tabs.more .tab { display:flex; align-items:center; justify-content:center; gap:10px; padding:8px 4px; }
 .tabs.more .tab .i { font-size:1.6rem; display:inline; }
 .packbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; }
@@ -85,3 +85,19 @@ label.item { cursor:pointer; font-weight:400; }
 .item:has(.tick:checked) { background:var(--pale); border-color:#9fbdd9; }
 .item:has(.tick:checked) .what { text-decoration:line-through; color:#6b8198; }
 .item + .item { margin:0; }
+.fun.wide.plain { background:#fff; border-color:var(--blue); }
+.rule p { margin:0; }
+.finder { border:2px solid var(--navy); border-radius:12px; padding:14px 16px; background:var(--pale); }
+.finder label { font-size:1.05rem; }
+.finder-row { display:grid; grid-template-columns:140px 1fr; gap:12px; margin-top:8px; align-items:stretch; }
+.finder-row input { font-size:1.4rem; font-weight:700; text-align:center; }
+.finder-result { background:#fff; border:2px dashed #9fbdd9; border-radius:10px; padding:10px 14px; color:#6b8198; display:flex; align-items:center; gap:14px; }
+.finder-result.found { border-style:solid; border-color:var(--blue); color:var(--ink); }
+.finder-result .e { font-size:3rem; line-height:1; }
+.finder-result b { display:block; font-size:1.15rem; color:var(--navy); }
+@media (max-width:520px) { .finder-row { grid-template-columns:1fr; } }
+details.rule summary { font-weight:700; font-size:1.1rem; color:var(--navy); cursor:pointer; }
+details.rule p { margin:8px 0 0; }
+details.rule[open] { background:var(--pale); }
+blockquote.why { margin:6px 0 10px; padding:4px 0 4px 14px; border-left:5px solid var(--sky); font-size:1.15rem; color:var(--navy); }
+blockquote.why cite { display:block; font-style:normal; font-size:.9rem; color:var(--blue); margin-top:4px; }
