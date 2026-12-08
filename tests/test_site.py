@@ -162,3 +162,9 @@ def test_guessing_the_quiz_is_limited_too(client):
     for _ in range(5):
         client.post("/admin/quiz", data={"q1": "c", "q2": "c", "q3": "a"})
     assert client.post("/admin/quiz", data=RIGHT_ANSWERS).status_code == 429
+
+
+def test_packing_list_has_ten_things_to_tick(client):
+    page = client.get("/packing-list").get_data(as_text=True)
+    assert page.count('type="checkbox"') == 10
+    assert "Untick all" in page

@@ -7,22 +7,58 @@
 <h1>PACKING LIST</h1>
 <div class="sub">Tick it off the night before, and put your bag by the door</div>
 </div></div>
-<div class="items">
-<div class="item"><span class="box"></span><span class="e">🧘</span>Mat<span class="q">× 1</span></div>
-<div class="item"><span class="box"></span><span class="e">🩱</span>Swimsuits<span class="q">× 2</span></div>
-<div class="item"><span class="box"></span><span class="e">🏖️</span>Towels<span class="q">× 2</span></div>
-<div class="item"><span class="box"></span><span class="e">🥽</span>Goggles<span class="q">× 2</span></div>
-<div class="item"><span class="box"></span><span class="e">🏊</span>Swim caps<span class="q">× 2</span></div>
-<div class="item"><span class="box"></span><span class="e">💧</span>Water bottle<span class="q">× 1</span></div>
-<div class="item"><span class="box"></span><span class="e">🍌</span>Bananas or dates<span class="q">snack</span></div>
-<div class="item"><span class="box"></span><span class="e">🍇</span>Grapes or dried mango<span class="q">snack</span></div>
-<div class="item"><span class="box"></span><span class="e">🧁</span>Mug cake or cheese sandwich<span class="q">snack</span></div>
-<div class="item"><span class="box"></span><span class="e">🍱</span>Packed lunch<span class="q">lunch</span></div>
+<div class="packbar">
+<span id="packed" class="packed">Tick each thing as you pack it</span>
+<button type="button" id="unpack" class="small">Untick all</button>
 </div>
+<div class="items">
+<label class="item"><input type="checkbox" class="tick" data-key="mat"><span class="e">🧘</span><span class="what">Mat</span><span class="q">× 1</span></label>
+<label class="item"><input type="checkbox" class="tick" data-key="swimsuits"><span class="e">🩱</span><span class="what">Swimsuits</span><span class="q">× 2</span></label>
+<label class="item"><input type="checkbox" class="tick" data-key="towels"><span class="e">🏖️</span><span class="what">Towels</span><span class="q">× 2</span></label>
+<label class="item"><input type="checkbox" class="tick" data-key="goggles"><span class="e">🥽</span><span class="what">Goggles</span><span class="q">× 2</span></label>
+<label class="item"><input type="checkbox" class="tick" data-key="swim-caps"><span class="e">🏊</span><span class="what">Swim caps</span><span class="q">× 2</span></label>
+<label class="item"><input type="checkbox" class="tick" data-key="water-bottle"><span class="e">💧</span><span class="what">Water bottle</span><span class="q">× 1</span></label>
+<label class="item"><input type="checkbox" class="tick" data-key="bananas-or-dates"><span class="e">🍌</span><span class="what">Bananas or dates</span><span class="q">snack</span></label>
+<label class="item"><input type="checkbox" class="tick" data-key="grapes-or-dried-mango"><span class="e">🍇</span><span class="what">Grapes or dried mango</span><span class="q">snack</span></label>
+<label class="item"><input type="checkbox" class="tick" data-key="mug-cake-or-cheese-sandwich"><span class="e">🧁</span><span class="what">Mug cake or cheese sandwich</span><span class="q">snack</span></label>
+<label class="item"><input type="checkbox" class="tick" data-key="packed-lunch"><span class="e">🍱</span><span class="what">Packed lunch</span><span class="q">lunch</span></label>
+</div>
+<p class="note">Your ticks are remembered on this phone or computer only. Nobody else can see them.</p>
 <div class="cards">
 <div class="info"><b>Why a mat?</b>Everyone's mats together make our sitting area, next to your age group's corner.</div>
 <div class="info"><b>Food rule</b>All food at the league is lacto-vegetarian: no meat, fish or eggs. Dairy is fine.</div>
 <div class="info"><b>Snack tip</b>Eat something small before you race and something bigger after. Keep lunch for when your races are done.</div>
 <div class="info"><b>Lunch ideas</b>Curd rice, idli, a cheese sandwich, or roti with paneer.</div>
 </div>
+<script>
+(function () {
+  var boxes = document.querySelectorAll(".tick");
+  var packed = document.getElementById("packed");
+  var KEY = "dbl-packing-list";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  function show() {
+    var done = 0;
+    boxes.forEach(function (box) { if (box.checked) { done += 1; } });
+    packed.textContent = done === boxes.length
+      ? "All " + boxes.length + " packed. Bag by the door!"
+      : done + " of " + boxes.length + " packed";
+  }
+  function save() {
+    var state = {};
+    boxes.forEach(function (box) { state[box.dataset.key] = box.checked; });
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ticks just won't be remembered */ }
+    show();
+  }
+  boxes.forEach(function (box) {
+    box.checked = saved[box.dataset.key] === true;
+    box.addEventListener("change", save);
+  });
+  document.getElementById("unpack").addEventListener("click", function () {
+    boxes.forEach(function (box) { box.checked = false; });
+    save();
+  });
+  show();
+})();
+</script>
 {% endblock %}
