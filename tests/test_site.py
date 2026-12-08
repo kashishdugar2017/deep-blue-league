@@ -222,3 +222,13 @@ def test_home_page_shows_papas_number_and_two_month_seasons(client):
     assert 'href="tel:+916282937143"' in home
     assert "1 season = two months" in home and "Every other Saturday" in home
     assert "₹2,000 a season" in home and "₹1,000" not in home
+
+
+def test_records_page_opens_from_the_home_page(client):
+    assert 'href="/records"' in client.get("/").get_data(as_text=True)
+    page = client.get("/records")
+    assert page.status_code == 200
+    words = page.get_data(as_text=True)
+    assert "Records start in Season 2" in words
+    for name in ("Fish", "Dolphins", "Sharks", "Whales"):
+        assert name in words

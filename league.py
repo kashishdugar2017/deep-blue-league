@@ -13,6 +13,8 @@ from collections import defaultdict
 
 PLACE_POINTS = {1: 5, 2: 3, 3: 1}
 PB_BONUS = 2
+RECORD_BONUS = 3
+RECORDS_START = "2027-04"  # Season 2. Season 1's fastest times are the first records.
 BEST_RACE_DAYS = 3
 
 # key: (name, icon, ages, events)
@@ -132,8 +134,65 @@ def find_pbs(swims):
     return pb_ids
 
 
+def swim_group(swim, swimmers_by_id):
+    """The group a swim was raced in. Old swims without one use the swimmer's group."""
+    if swim.get("group"):
+        return swim["group"]
+    swimmer = swimmers_by_id.get(swim["swimmer"])
+    return swimmer["group"] if swimmer else None
+
+
+def find_records(swimmers, swims):
+    """League records: the fastest clean time ever in each group and event.
+
+    Returns (records, broken). records maps (group, event) to the swim that
+    holds it. broken is the ids of swims that broke a record that already
+    stood, from Season 2 on. Everyone on the same race day who beats the
+    record from before that day breaks it, and the fastest becomes the record.
+    """
+    by_id = {s["id"]: s for s in swimmers}
+    clean = sorted((s for s in swims if not s["dq"]), key=lambda s: (s["race_day"], s["id"]))
+    records, broken = {}, set()
+    for race_day in sorted({s["race_day"] for s in clean}):
+        today = [s for s in clean if s["race_day"] == race_day]
+        for swim in today:
+            key = (swim_group(swim, by_id), swim["event"])
+            standing = records.get(key)
+            if standing is not None and standing["race_day"] < race_day \
+                    and swim["time"] < standing["time"] \
+                    and season_of(race_day) >= RECORDS_START:
+                broken.add(swim["id"])
+        for swim in today:
+            key = (swim_group(swim, by_id), swim["event"])
+            if key not in records or swim["time"] < records[key]["time"]:
+                records[key] = swim
+    return records, broken
+
+
+def records_page(swimmers, swims, season):
+    """Every group's records, event by event, for the Records page."""
+    by_id = {s["id"]: s for s in swimmers}
+    records, broken = find_records(swimmers, swims)
+    groups = []
+    for key, (name, icon, ages, events) in GROUPS.items():
+        rows = []
+        for event in events:
+            swim = records.get((key, event))
+            holder = by_id.get(swim["swimmer"]) if swim else None
+            rows.append({
+                "event": event,
+                "time": format_time(swim["time"]) if swim else None,
+                "name": holder["name"] if holder else None,
+                "race_day": swim["race_day"] if swim else None,
+                "new": bool(swim) and swim["id"] in broken and season_of(swim["race_day"]) == season,
+            })
+        groups.append({"key": key, "name": name, "icon": icon, "ages": ages, "rows": rows})
+    return groups
+
+
 def group_page(group, swimmers, swims, season):
     """Everything the page for one age group shows, for one season."""
+    _records, record_ids = find_records(swimmers, swims)
     members = {s["id"]: s for s in swimmers if s["group"] == group}
     swims = [s for s in swims if s["swimmer"] in members]
     pb_ids = find_pbs(swims)
@@ -158,6 +217,8 @@ def group_page(group, swimmers, swims, season):
     for swim in in_season:
         if swim["id"] in pb_ids and members[swim["swimmer"]]["paid"]:
             day_points[swim["swimmer"]][swim["race_day"]] += PB_BONUS
+        if swim["id"] in record_ids and members[swim["swimmer"]]["paid"]:
+            day_points[swim["swimmer"]][swim["race_day"]] += RECORD_BONUS
 
     rows = []
     for swimmer_id, swimmer in members.items():
