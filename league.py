@@ -70,9 +70,34 @@ def format_time(hundredths):
     return f"{seconds}.{hund:02d}"
 
 
+RACE_EVERY_DAYS = 14  # a race every other Saturday
+
+
 def season_of(race_day):
-    """'2027-01-09' -> '2027-01'. One season is one calendar month."""
-    return race_day[:7]
+    """'2027-03-20' -> '2027-02'.
+
+    One season is two months, starting in an even month: Feb-Mar, Apr-May,
+    Jun-Jul, Aug-Sep, Oct-Nov and Dec-Jan. A season is named by its first
+    month.
+    """
+    year, month = int(race_day[:4]), int(race_day[5:7])
+    if month % 2 == 1:
+        month -= 1
+        if month == 0:
+            year, month = year - 1, 12
+    return f"{year}-{month:02d}"
+
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"]
+
+
+def season_name(season):
+    """'2027-02' -> 'February–March 2027', '2027-12' -> 'December 2027–January 2028'."""
+    year, month = int(season[:4]), int(season[5:])
+    if month == 12:
+        return f"December {year}–January {year + 1}"
+    return f"{MONTHS[month - 1]}–{MONTHS[month]} {year}"
 
 
 def places(times):

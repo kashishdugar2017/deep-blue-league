@@ -58,7 +58,7 @@ def test_add_a_swimmer_and_a_swim(client):
     client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = page.split('<option value="')[2].split('"')[0]
-    client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-01-02", "event": "25 m free",
+    client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
                                      "time": "23.41", "dq": "no", "token": token(client)})
     dolphins = client.get("/group/dolphins").get_data(as_text=True)
     assert "Splash" in dolphins and "23.41" in dolphins
@@ -77,7 +77,7 @@ def test_wrong_event_and_missing_token_are_refused(client):
     client.post("/admin/swimmer", data={"name": "Pebble", "group": "fish", "paid": "yes", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = page.split('<option value="')[2].split('"')[0]
-    reply = client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-01-02", "event": "100 m IM",
+    reply = client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "100 m IM",
                                              "time": "23.41", "token": token(client)}, follow_redirects=True)
     assert "does not swim that event" in reply.get_data(as_text=True)
     assert client.post("/admin/swimmer", data={"name": "Sneaky", "group": "fish"}).status_code == 400
@@ -202,3 +202,22 @@ def test_there_is_no_free_trial(client):
 def test_kit_comes_when_you_join(client):
     assert "A cap and a &#34;Race well&#34; note when you join" in client.get("/").get_data(as_text=True) or 'A cap and a "Race well" note when you join' in client.get("/").get_data(as_text=True)
     assert "Season 2" not in client.get("/rules").get_data(as_text=True).replace("Records start in Season 2", "")
+
+
+def test_races_are_every_other_saturday(client):
+    import datetime
+    next_race = client.application.config["NEXT_RACE_DAY"]
+    day = datetime.date
+    assert next_race(day(2026, 12, 8)) == day(2027, 2, 6)
+    assert next_race(day(2027, 2, 6)) == day(2027, 2, 6)
+    assert next_race(day(2027, 2, 7)) == day(2027, 2, 20)
+    assert next_race(day(2027, 2, 13)) == day(2027, 2, 20)
+    assert next_race(day(2027, 2, 21)) == day(2027, 3, 6)
+    for date in [next_race(day(2027, 3, n)) for n in range(1, 31)]:
+        assert date.weekday() == 5
+
+
+def test_home_page_shows_papas_number_and_two_month_seasons(client):
+    home = client.get("/").get_data(as_text=True)
+    assert 'href="tel:+916282937143"' in home
+    assert "1 season = two months" in home and "Every other Saturday" in home
