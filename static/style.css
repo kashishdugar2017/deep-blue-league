@@ -44,3 +44,5 @@ button { background:var(--navy); color:#fff; border-color:var(--navy); font-weig
 button.small { width:auto; padding:3px 9px; background:#fff; color:#a33; border-color:#d9a3a3; font-weight:400; }
 .ok { background:#dff5e3; border-radius:8px; padding:10px 14px; }
 .err { background:#fde2e2; border-radius:8px; padding:10px 14px; }
+td input, td select { min-width:130px; padding:6px 8px; }
+button.save { width:auto; padding:5px 14px; }

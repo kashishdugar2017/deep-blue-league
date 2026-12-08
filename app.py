@@ -143,6 +143,27 @@ def create_app(store=None):
                        "time": time, "dq": request.form.get("dq") == "yes"})
         return back(message=f"Saved {swimmer['name']}, {event}, {league.format_time(time)}.")
 
+    @app.post("/admin/swimmer/<swimmer_id>/edit")
+    def edit_swimmer(swimmer_id):
+        if not signed_in():
+            return redirect(url_for("login"))
+        check_token()
+        swimmers = db().swimmers()
+        swimmer = next((s for s in swimmers if s["id"] == swimmer_id), None)
+        if swimmer is None:
+            return back(error="That swimmer is not in the list.")
+        name = " ".join(request.form.get("name", "").split())[:30]
+        group_key = request.form.get("group", "")
+        if not name or group_key not in league.GROUPS:
+            return back(error="A swimmer needs a name and an age group.")
+        same = [s for s in swimmers if s["id"] != swimmer_id and s["group"] == group_key
+                and s["name"].lower() == name.lower()]
+        if same:
+            return back(error=f"There is already a {name} in that group. Pick a nickname.")
+        db().update_swimmer(swimmer_id, {"name": name, "group": group_key,
+                                         "paid": request.form.get("paid") == "yes"})
+        return back(message=f"Saved {name}.")
+
     @app.post("/admin/swimmer/<swimmer_id>/delete")
     def delete_swimmer(swimmer_id):
         if not signed_in():

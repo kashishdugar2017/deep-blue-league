@@ -88,3 +88,25 @@ def test_delete_a_swimmer_removes_their_swims_too(client):
 
 def test_deleting_needs_the_password(client):
     assert client.post("/admin/swimmer/anything/delete").status_code == 302
+
+
+def test_edit_a_swimmer(client):
+    sign_in(client)
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "no", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Wave", "group": "octopuses", "paid": "yes", "token": token(client)})
+    page = client.get("/admin").get_data(as_text=True)
+    swimmer_id = page.split("/admin/swimmer/")[1].split("/")[0]
+    # move Splash up to the Octopuses and switch the trial to paid
+    reply = client.post(f"/admin/swimmer/{swimmer_id}/edit", follow_redirects=True,
+                        data={"name": "Splash", "group": "octopuses", "paid": "yes", "token": token(client)})
+    assert "Saved Splash" in reply.get_data(as_text=True)
+    assert "Splash" in client.get("/group/octopuses").get_data(as_text=True)
+    assert "Splash" not in client.get("/group/dolphins").get_data(as_text=True)
+    # a name already used in the new group is refused
+    reply = client.post(f"/admin/swimmer/{swimmer_id}/edit", follow_redirects=True,
+                        data={"name": "wave", "group": "octopuses", "paid": "yes", "token": token(client)})
+    assert "Pick a nickname" in reply.get_data(as_text=True)
+    # and it needs the token and the password
+    assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "dolphins"}).status_code == 400
+    client.post("/admin/logout")
+    assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "dolphins"}).status_code == 302
