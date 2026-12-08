@@ -5,7 +5,7 @@
 <div class="bar"></div>
 <div class="head"><div class="i">{{ icon }}</div><div>
 <h1>{{ name|upper }}</h1>
-<div class="sub">Ages {{ ages }} · {{ season.strftime('%B %Y') }}{% if page.race_days %} · after {{ page.race_days }} race day{{ 's' if page.race_days != 1 }}{% endif %}</div>
+<div class="sub">Ages {{ ages }} · {{ season }}{% if page.race_days %} · after {{ page.race_days }} race day{{ 's' if page.race_days != 1 }}{% endif %}</div>
 </div></div>
 
 {% if not page.leaderboard and not page.trial %}

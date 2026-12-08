@@ -44,21 +44,28 @@ def create_app(store=None):
         return app.config["STORE"]
 
     def next_race_day(today=None):
-        day = max(today or datetime.date.today(), SEASON_ONE_START)
-        while day.weekday() != 5:  # Saturday
-            day += datetime.timedelta(days=1)
-        return day
+        """Races are every other Saturday, counting from the first race day."""
+        today = today or datetime.date.today()
+        if today <= SEASON_ONE_START:
+            return SEASON_ONE_START
+        gap = (today - SEASON_ONE_START).days
+        fortnights = -(-gap // league.RACE_EVERY_DAYS)  # round up
+        return SEASON_ONE_START + datetime.timedelta(days=fortnights * league.RACE_EVERY_DAYS)
+
+    app.config["NEXT_RACE_DAY"] = next_race_day
 
     def current_season(swims):
         if swims:
             return league.season_of(max(s["race_day"] for s in swims))
-        return next_race_day().strftime("%Y-%m")
+        return league.season_of(next_race_day().isoformat())
 
     # ---------- public pages ----------
 
     @app.get("/")
     def home():
-        return render_template("home.html", next_race=next_race_day())
+        race = next_race_day()
+        return render_template("home.html", next_race=race,
+                               league_season_one=league.season_of(race.isoformat()) == "2027-02")
 
     @app.get("/group/<group>")
     def group(group):
@@ -68,9 +75,8 @@ def create_app(store=None):
         season = current_season(swims)
         page = league.group_page(group, db().swimmers(), swims, season)
         name, icon, ages, events = league.GROUPS[group]
-        season_date = datetime.date(int(season[:4]), int(season[5:]), 1)
         return render_template("group.html", key=group, name=name, icon=icon, ages=ages,
-                               events=events, page=page, season=season_date)
+                               events=events, page=page, season=league.season_name(season))
 
     @app.get("/about")
     def about():
