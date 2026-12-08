@@ -143,6 +143,17 @@ def create_app(store=None):
                        "time": time, "dq": request.form.get("dq") == "yes"})
         return back(message=f"Saved {swimmer['name']}, {event}, {league.format_time(time)}.")
 
+    @app.post("/admin/swimmer/<swimmer_id>/delete")
+    def delete_swimmer(swimmer_id):
+        if not signed_in():
+            return redirect(url_for("login"))
+        check_token()
+        swimmer = next((s for s in db().swimmers() if s["id"] == swimmer_id), None)
+        if swimmer is None:
+            return back(error="That swimmer is not in the list.")
+        db().delete_swimmer(swimmer_id)
+        return back(message=f"Deleted {swimmer['name']} and all their swims.")
+
     @app.post("/admin/swim/<swim_id>/delete")
     def delete_swim(swim_id):
         if not signed_in():

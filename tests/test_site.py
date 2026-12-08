@@ -69,3 +69,22 @@ def test_wrong_event_and_missing_token_are_refused(client):
                                              "time": "23.41", "token": token(client)}, follow_redirects=True)
     assert "does not swim that event" in reply.get_data(as_text=True)
     assert client.post("/admin/swimmer", data={"name": "Sneaky", "group": "turtles"}).status_code == 400
+
+
+def test_delete_a_swimmer_removes_their_swims_too(client):
+    sign_in(client)
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes", "token": token(client)})
+    page = client.get("/admin").get_data(as_text=True)
+    swimmer_id = page.split('<option value="')[2].split('"')[0]
+    client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
+                                     "time": "23.41", "dq": "no", "token": token(client)})
+    assert "Splash" in client.get("/group/dolphins").get_data(as_text=True)
+    assert client.post(f"/admin/swimmer/{swimmer_id}/delete", data={}).status_code == 400   # no token
+    reply = client.post(f"/admin/swimmer/{swimmer_id}/delete", data={"token": token(client)}, follow_redirects=True)
+    assert "Deleted Splash" in reply.get_data(as_text=True)
+    dolphins = client.get("/group/dolphins").get_data(as_text=True)
+    assert "Splash" not in dolphins and "23.41" not in dolphins
+
+
+def test_deleting_needs_the_password(client):
+    assert client.post("/admin/swimmer/anything/delete").status_code == 302

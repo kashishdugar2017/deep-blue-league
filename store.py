@@ -2,7 +2,7 @@
 
 On Google Cloud the data is kept in Firestore. On a laptop, or in tests,
 it is kept in a small JSON file instead, so the site runs with no cloud.
-Both stores offer the same five functions.
+Both stores offer the same six functions.
 """
 
 import json
@@ -51,6 +51,13 @@ class LocalStore:
         data["swims"] = [s for s in data["swims"] if s["id"] != swim_id]
         self._save(data)
 
+    def delete_swimmer(self, swimmer_id):
+        """Remove a swimmer and every swim they swam."""
+        data = self._load()
+        data["swimmers"] = [s for s in data["swimmers"] if s["id"] != swimmer_id]
+        data["swims"] = [s for s in data["swims"] if s["swimmer"] != swimmer_id]
+        self._save(data)
+
 
 class FirestoreStore:
     """Keeps swimmers and swims in two Firestore collections."""
@@ -81,6 +88,12 @@ class FirestoreStore:
 
     def delete_swim(self, swim_id):
         self.db.collection("swims").document(swim_id).delete()
+
+    def delete_swimmer(self, swimmer_id):
+        """Remove a swimmer and every swim they swam."""
+        for doc in self.db.collection("swims").where("swimmer", "==", swimmer_id).stream():
+            doc.reference.delete()
+        self.db.collection("swimmers").document(swimmer_id).delete()
 
 
 def make_store():
