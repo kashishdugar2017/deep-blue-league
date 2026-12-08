@@ -180,6 +180,11 @@ def test_no_eating_in_the_pool_area(client):
         assert "lacto" not in page
 
 
+def test_no_cheer_cards(client):
+    for url in ("/fun", "/about", "/rules"):
+        assert "heer card" not in client.get(url).get_data(as_text=True)
+
+
 def test_about_page_opens_from_the_home_page(client):
     assert 'href="/about"' in client.get("/").get_data(as_text=True)
     page = client.get("/about")
