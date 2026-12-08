@@ -99,3 +99,5 @@ label.item { cursor:pointer; font-weight:400; }
 details.rule summary { font-weight:700; font-size:1.1rem; color:var(--navy); cursor:pointer; }
 details.rule p { margin:8px 0 0; }
 details.rule[open] { background:var(--pale); }
+blockquote.why { margin:6px 0 10px; padding:4px 0 4px 14px; border-left:5px solid var(--sky); font-size:1.15rem; color:var(--navy); }
+blockquote.why cite { display:block; font-style:normal; font-size:.9rem; color:var(--blue); margin-top:4px; }

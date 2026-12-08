@@ -177,3 +177,4 @@ def test_about_page_opens_from_the_home_page(client):
     words = page.get_data(as_text=True)
     assert "How a Saturday works" in words and "Questions people ask" in words
     assert "Which group am I?" in words and words.count("<details") == 8
+    assert "without having to travel" in words
