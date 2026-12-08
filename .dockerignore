@@ -1,0 +1,7 @@
+tests/
+.git/
+__pycache__/
+league-data.json
+*.md
+*.pdf
+*.png
