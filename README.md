@@ -25,7 +25,7 @@ Planned by Kashish. Season 1 is planned for January 2027.
 
 Version 0 is the leaderboard: one table per age group, showing name or nickname, event, PB and points.
 
-Pages planned: Home, a page for each age group, PBs, Packing List, Rules / Roles and Fun.
+Pages planned: Home, a page for each age group, Records, Packing List, Rules / Roles and Fun.
 
 ## Status
 
