@@ -19,6 +19,17 @@ SEASON_ONE_START = datetime.date(2027, 2, 6)
 MAX_WRONG_PASSWORDS = 5
 LOCK_SECONDS = 60
 
+# The quiz in front of the password. It is a doormat, not a lock: this repo
+# is public, so anyone can read the answers. The password is the real lock.
+QUIZ = [
+    {"number": 1, "question": "Where is this website hosted?", "answer": "a",
+     "choices": [("a", "Google Cloud Run"), ("b", "Render"), ("c", "GitHub Pages")]},
+    {"number": 2, "question": "Which pull request added the Admin button?", "answer": "b",
+     "choices": [("a", "Number 2"), ("b", "Number 4"), ("c", "Number 7")]},
+    {"number": 3, "question": "Which age group races in the baby pool?", "answer": "c",
+     "choices": [("a", "Whales"), ("b", "Dolphins"), ("c", "Little Fish")]},
+]
+
 
 def create_app(store=None):
     app = Flask(__name__)
@@ -96,10 +107,25 @@ def create_app(store=None):
         if not hmac.compare_digest(sent, session.get("token", "")):
             abort(400)
 
+    @app.route("/admin/quiz", methods=["GET", "POST"])
+    def quiz():
+        error = None
+        if request.method == "POST":
+            if locked_out():
+                return render_template("quiz.html", quiz=QUIZ, error="Too many wrong tries. Wait a minute and try again."), 429
+            if all(request.form.get(f"q{q['number']}") == q["answer"] for q in QUIZ):
+                session["quiz"] = True
+                return redirect(url_for("login"))
+            wrong_tries.setdefault(visitor(), []).append(time.time())
+            error = "Not quite. Try again."
+        return render_template("quiz.html", quiz=QUIZ, error=error)
+
     @app.route("/admin/login", methods=["GET", "POST"])
     def login():
         if not password():
             return render_template("login.html", error="The form is switched off: no password is set."), 503
+        if session.get("quiz") is not True:
+            return redirect(url_for("quiz"))
         error = None
         if request.method == "POST":
             if locked_out():

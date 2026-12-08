@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Quiz · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<h2>Organisers only: answer these first</h2>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form class="quiz" method="post">
+{% for q in quiz %}
+<fieldset>
+<legend>{{ loop.index }}. {{ q.question }}</legend>
+{% for letter, text in q.choices %}
+<label class="choice"><input type="radio" name="q{{ q.number }}" value="{{ letter }}" required> {{ letter }}) {{ text }}</label>
+{% endfor %}
+</fieldset>
+{% endfor %}
+<button>Next: the password</button>
+</form>
+{% endblock %}

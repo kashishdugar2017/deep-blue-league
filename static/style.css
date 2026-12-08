@@ -70,3 +70,8 @@ a.admin:hover { background:var(--pale); }
 .points .sky { background:var(--sky); }
 h2.roles { color:var(--sky); letter-spacing:.06em; }
 table.wrap-cells td { white-space:normal; }
+form.quiz { display:grid; gap:14px; max-width:560px; }
+form.quiz fieldset { border:2px solid var(--blue); border-radius:10px; padding:10px 16px 12px; margin:0; }
+form.quiz legend { font-weight:700; padding:0 6px; color:var(--navy); }
+label.choice { display:flex; align-items:center; gap:10px; font-weight:400; font-size:1rem; padding:4px 0; }
+label.choice input { width:auto; }
