@@ -4,7 +4,7 @@ Nothing in this file touches the web or the database. It takes lists of
 swimmers and swims and works out places, points, PBs and the leaderboard,
 so every rule can be tested on its own.
 
-A swimmer is a dict: {"id", "name", "group", "paid"}
+A swimmer is a dict: {"id", "name", "group"}. Every swimmer has paid.
 A swim is a dict:    {"id", "swimmer", "race_day" (YYYY-MM-DD), "event",
                       "time" (hundredths of a second), "dq"}
 """
@@ -198,10 +198,7 @@ def group_page(group, swimmers, swims, season):
     pb_ids = find_pbs(swims)
     in_season = [s for s in swims if season_of(s["race_day"]) == season]
 
-    # Points for each swimmer on each race day. Everyone who swims takes
-    # their place in the race, trial swimmers too, but only paid swimmers
-    # earn points. A paid swimmer who finishes 2nd behind a trial swimmer
-    # gets the 3 points for 2nd, and nobody gets the 5.
+    # Points for each swimmer on each race day.
     day_points = defaultdict(lambda: defaultdict(int))
     races = defaultdict(dict)
     for swim in in_season:
@@ -212,21 +209,17 @@ def group_page(group, swimmers, swims, season):
                 races[key][swim["swimmer"]] = swim["time"]
     for (race_day, _event), times in races.items():
         for swimmer, place in places(times).items():
-            if members[swimmer]["paid"]:
-                day_points[swimmer][race_day] += PLACE_POINTS.get(place, 0)
+            day_points[swimmer][race_day] += PLACE_POINTS.get(place, 0)
     for swim in in_season:
-        if swim["id"] in pb_ids and members[swim["swimmer"]]["paid"]:
+        if swim["id"] in pb_ids:
             day_points[swim["swimmer"]][swim["race_day"]] += PB_BONUS
-        if swim["id"] in record_ids and members[swim["swimmer"]]["paid"]:
+        if swim["id"] in record_ids:
             day_points[swim["swimmer"]][swim["race_day"]] += RECORD_BONUS
 
     rows = []
     for swimmer_id, swimmer in members.items():
         mine = [s for s in swims if s["swimmer"] == swimmer_id and not s["dq"]]
         mine_now = [s for s in mine if season_of(s["race_day"]) == season]
-        if not mine and not swimmer["paid"]:
-            continue
-
         drops = []
         pbs = {}
         for event in GROUPS[group][3]:
@@ -248,25 +241,55 @@ def group_page(group, swimmers, swims, season):
         days = sorted(day_points[swimmer_id].values(), reverse=True)
         rows.append({
             "name": swimmer["name"],
-            "paid": swimmer["paid"],
             "points": sum(days[:BEST_RACE_DAYS]),
             "pbs_broken": sum(1 for s in mine_now if s["id"] in pb_ids),
             "improved": sum(drops) / len(drops) if drops else 0.0,
             "pbs": pbs,
         })
 
-    ranked = sorted((r for r in rows if r["paid"]), key=lambda r: (-r["points"], r["name"]))
+    ranked = sorted(rows, key=lambda r: (-r["points"], r["name"]))
     for index, row in enumerate(ranked):
         tied = index and row["points"] == ranked[index - 1]["points"]
         row["place"] = ranked[index - 1]["place"] if tied else index + 1
-    trial = sorted((r for r in rows if not r["paid"]), key=lambda r: r["name"])
 
     most_improved = max(ranked, key=lambda r: r["improved"], default=None)
     most_pbs = max(ranked, key=lambda r: r["pbs_broken"], default=None)
     return {
         "leaderboard": ranked,
-        "trial": trial,
         "most_improved": most_improved if most_improved and most_improved["improved"] > 0 else None,
         "most_pbs": most_pbs if most_pbs and most_pbs["pbs_broken"] > 0 else None,
         "race_days": len({s["race_day"] for s in in_season}),
     }
+
+
+def certificates(swimmers, swims, season):
+    """Every certificate to print for one season.
+
+    PB and record certificates for each swimmer's PBs and records this
+    season, newest first, then the Most Improved and Most PBs Broken awards
+    for each group.
+    """
+    by_id = {s["id"]: s for s in swimmers}
+    pb_ids = find_pbs(swims)
+    _records, record_ids = find_records(swimmers, swims)
+    swims_now = sorted((s for s in swims if season_of(s["race_day"]) == season),
+                       key=lambda s: (s["race_day"], s["id"]), reverse=True)
+    found = []
+    for kind, ids in (("record", record_ids), ("pb", pb_ids)):
+        for swim in swims_now:
+            swimmer = by_id.get(swim["swimmer"])
+            if swim["id"] in ids and swimmer:
+                found.append({"kind": kind, "key": swim["id"], "name": swimmer["name"],
+                              "group": swim_group(swim, by_id), "event": swim["event"],
+                              "time": format_time(swim["time"]), "race_day": swim["race_day"]})
+    for group in GROUPS:
+        page = group_page(group, swimmers, swims, season)
+        if page["most_improved"]:
+            row = page["most_improved"]
+            found.append({"kind": "improved", "key": group, "name": row["name"], "group": group,
+                          "value": "%.1f%% faster" % row["improved"]})
+        if page["most_pbs"]:
+            row = page["most_pbs"]
+            found.append({"kind": "most-pbs", "key": group, "name": row["name"], "group": group,
+                          "value": "%d PB%s" % (row["pbs_broken"], "" if row["pbs_broken"] == 1 else "s")})
+    return found

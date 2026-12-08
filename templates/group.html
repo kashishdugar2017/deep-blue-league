@@ -8,7 +8,7 @@
 <div class="sub">Ages {{ ages }} · {{ season }}{% if page.race_days %} · after {{ page.race_days }} race day{{ 's' if page.race_days != 1 }}{% endif %}</div>
 </div></div>
 
-{% if not page.leaderboard and not page.trial %}
+{% if not page.leaderboard %}
 <h2>Leaderboard</h2>
 <p class="empty">No {{ name }} have raced yet. The leaderboard fills up after the first race day.</p>
 {% else %}
@@ -32,12 +32,26 @@
 <h2>PBs</h2>
 <div class="scroll"><table>
 <tr><th>Swimmer</th>{% for event in events %}<th class="n">{{ event }}</th>{% endfor %}</tr>
-{% for row in page.leaderboard + page.trial %}
-<tr><td>{{ row.name }}{% if not row.paid %} <small>(trial)</small>{% endif %}</td>
+{% for row in page.leaderboard %}
+<tr><td>{{ row.name }}</td>
 {% for event in events %}<td class="n">{% if event in row.pbs %}{% if row.pbs[event].new %}<span class="new">{{ row.pbs[event].time }}</span>{% else %}{{ row.pbs[event].time }}{% endif %}{% else %}—{% endif %}</td>{% endfor %}
 </tr>
 {% endfor %}
 </table></div>
 <p class="note"><span class="new">yellow</span> = new PB this season · — = not swum yet</p>
+
+<h2>🖨️ Certificates</h2>
+{% if certs %}
+<p class="note">Find your swimmer, press Print, and print it at home. Most Improved and Most PBs Broken are final after the last race day of the season.</p>
+<div class="scroll"><table>
+<tr><th>Swimmer</th><th>Certificate</th><th></th></tr>
+{% for c in certs %}
+<tr><td>{{ c.name }}</td><td>{{ titles[c.kind] }}<br><small>{% if c.event %}{{ c.event }}, {{ c.time }}, {{ c.race_day }}{% else %}{{ c.value }}{% endif %}</small></td>
+<td><a href="{{ url_for('certificate', kind=c.kind, key=c.key) }}" target="_blank">🖨️ Print</a></td></tr>
+{% endfor %}
+</table></div>
+{% else %}
+<p class="empty">No certificates yet this season.</p>
+{% endif %}
 {% endif %}
 {% endblock %}

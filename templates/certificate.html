@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title|title }} · {{ cert.name }}</title>
+<style>
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #0b3a66; background: #eef4fa; }
+.page { width: 297mm; height: 210mm; margin: 10mm auto; background: #fff; padding: 12mm; }
+.frame { height: 100%; border: 3mm double #0b3a66; border-radius: 6mm; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; text-align: center; padding: 10mm;
+         background: linear-gradient(#fff 70%, #e3f0fb); }
+.league { letter-spacing: .4em; font-weight: 800; font-size: 14pt; color: #1f78c1; }
+.icon { font-size: 54pt; margin: 4mm 0 0; }
+h1 { font-size: 40pt; margin: 2mm 0 6mm; letter-spacing: .06em; }
+.for { font-size: 15pt; margin: 0; }
+.name { font-size: 46pt; font-weight: 800; margin: 2mm 0 4mm; border-bottom: 1mm solid #1f78c1; padding: 0 12mm 2mm; }
+.what { font-size: 20pt; margin: 2mm 0; }
+.when { font-size: 13pt; color: #4b6a88; margin: 2mm 0 0; }
+.sign { margin-top: 12mm; display: flex; gap: 40mm; font-size: 12pt; }
+.sign div { border-top: .4mm solid #0b3a66; padding-top: 2mm; min-width: 70mm; }
+.hand { display: block; font-family: "Segoe Script", "Brush Script MT", cursive; font-size: 22pt; margin-top: -12mm; margin-bottom: 3mm; }
+.bar { text-align: center; margin: 10px; }
+.bar button { font: inherit; font-size: 1.1rem; padding: 10px 24px; background: #0b3a66; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+@media print { body { background: #fff; } .page { margin: 0; } .bar { display: none; } }
+</style></head>
+<body>
+<div class="bar"><button onclick="window.print()">🖨️ Print</button></div>
+<div class="page"><div class="frame">
+<div class="league">DEEP BLUE LEAGUE</div>
+<div class="icon">{% if cert.kind == "record" %}🛎️{% elif cert.kind == "pb" %}🔔{% else %}🏆{% endif %} {{ icon }}</div>
+<h1>{{ title }}</h1>
+<p class="for">This certificate is for</p>
+<div class="name">{{ cert.name }}</div>
+{% if cert.kind == "pb" %}
+<p class="what">for a new personal best: <b>{{ cert.event }} in {{ cert.time }}</b></p>
+{% elif cert.kind == "record" %}
+<p class="what">for a new {{ group }} league record: <b>{{ cert.event }} in {{ cert.time }}</b></p>
+{% elif cert.kind == "improved" %}
+<p class="what">the most improved of the {{ group }}: <b>{{ cert.value }}</b> this season</p>
+{% else %}
+<p class="what">the most personal bests broken in the {{ group }}: <b>{{ cert.value }}</b></p>
+{% endif %}
+<p class="when">{% if day %}{{ day.strftime('%A %-d %B %Y') }}{% else %}{{ season }}{% endif %}</p>
+<div class="sign"><div><span class="hand">Kashish</span>Founder, Deep Blue League</div></div>
+</div></div>
+</body></html>

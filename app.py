@@ -21,6 +21,8 @@ LOCK_SECONDS = 60
 MAX_PER_GROUP = 12
 MAX_SIGNUPS_PER_HOUR = 5     # from one visitor, to stop spam
 MAX_WAITING_SIGNUPS = 300
+CERTIFICATE_TITLES = {"pb": "PERSONAL BEST", "record": "LEAGUE RECORD",
+                      "improved": "MOST IMPROVED", "most-pbs": "MOST PBs BROKEN"}
 AGES = list(range(7, 18))    # 7 to 17, then "18 or older"
 
 # The quiz in front of the password. It is a doormat, not a lock: this repo
@@ -77,10 +79,13 @@ def create_app(store=None):
             abort(404)
         swims = db().swims()
         season = current_season(swims)
-        page = league.group_page(group, db().swimmers(), swims, season)
+        swimmers = db().swimmers()
+        page = league.group_page(group, swimmers, swims, season)
+        certs = [c for c in league.certificates(swimmers, swims, season) if c["group"] == group]
         name, icon, ages, events = league.GROUPS[group]
         return render_template("group.html", key=group, name=name, icon=icon, ages=ages,
-                               events=events, page=page, season=league.season_name(season))
+                               events=events, page=page, season=league.season_name(season),
+                               certs=certs, titles=CERTIFICATE_TITLES)
 
     @app.get("/records")
     def records():
@@ -259,7 +264,7 @@ def create_app(store=None):
         same = [s for s in db().swimmers() if s["group"] == group_key and s["name"].lower() == name.lower()]
         if same:
             return back(error=f"There is already a {name} in that group. Pick a nickname.")
-        db().add_swimmer({"name": name, "group": group_key, "paid": True,
+        db().add_swimmer({"name": name, "group": group_key,
                           "joined": datetime.date.today().isoformat()})
         return back(message=f"Added {name}.")
 
@@ -275,7 +280,7 @@ def create_app(store=None):
         same = [s for s in db().swimmers() if s["group"] == signup["group"] and s["name"].lower() == name.lower()]
         if not name or same:
             return back(error=f"There is already a {name} in that group. Change the name to a nickname first.")
-        db().add_swimmer({"name": name, "group": signup["group"], "paid": True,
+        db().add_swimmer({"name": name, "group": signup["group"],
                           "joined": datetime.date.today().isoformat()})
         db().delete_signup(signup_id)
         return back(message=f"{name} has paid and is in the league.")
@@ -287,6 +292,22 @@ def create_app(store=None):
         check_token()
         db().delete_signup(signup_id)
         return back(message="Sign-up removed.")
+
+    def season_certificates():
+        swims = db().swims()
+        season = current_season(swims)
+        return season, league.certificates(db().swimmers(), swims, season)
+
+    @app.get("/certificate/<kind>/<key>")
+    def certificate(kind, key):
+        season, found = season_certificates()
+        cert = next((c for c in found if c["kind"] == kind and c["key"] == key), None)
+        if cert is None:
+            abort(404)
+        name, icon, ages, _events = league.GROUPS.get(cert["group"], ("", "🌊", "", []))
+        day = datetime.date.fromisoformat(cert["race_day"]) if cert.get("race_day") else None
+        return render_template("certificate.html", cert=cert, title=CERTIFICATE_TITLES[kind],
+                               group=name, icon=icon, day=day, season=league.season_name(season))
 
     @app.post("/admin/swim")
     def add_swim():
@@ -325,8 +346,7 @@ def create_app(store=None):
                 and s["name"].lower() == name.lower()]
         if same:
             return back(error=f"There is already a {name} in that group. Pick a nickname.")
-        db().update_swimmer(swimmer_id, {"name": name, "group": group_key,
-                                         "paid": True})
+        db().update_swimmer(swimmer_id, {"name": name, "group": group_key})
         return back(message=f"Saved {name}.")
 
     @app.post("/admin/swimmer/<swimmer_id>/delete")

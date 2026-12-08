@@ -55,7 +55,7 @@ def test_form_is_off_when_no_password_is_set(client, monkeypatch):
 
 def test_add_a_swimmer_and_a_swim(client):
     assert sign_in(client).status_code == 302
-    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = page.split('<option value="')[2].split('"')[0]
     client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
@@ -67,14 +67,14 @@ def test_add_a_swimmer_and_a_swim(client):
 def test_same_name_twice_in_a_group_is_refused(client):
     sign_in(client)
     for _ in range(2):
-        reply = client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes",
+        reply = client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins",
                                                     "token": token(client)}, follow_redirects=True)
     assert "Pick a nickname" in reply.get_data(as_text=True)
 
 
 def test_wrong_event_and_missing_token_are_refused(client):
     sign_in(client)
-    client.post("/admin/swimmer", data={"name": "Pebble", "group": "fish", "paid": "yes", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Pebble", "group": "fish", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = page.split('<option value="')[2].split('"')[0]
     reply = client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "100 m IM",
@@ -85,7 +85,7 @@ def test_wrong_event_and_missing_token_are_refused(client):
 
 def test_delete_a_swimmer_removes_their_swims_too(client):
     sign_in(client)
-    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = page.split('<option value="')[2].split('"')[0]
     client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
@@ -104,19 +104,19 @@ def test_deleting_needs_the_password(client):
 
 def test_edit_a_swimmer(client):
     sign_in(client)
-    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "no", "token": token(client)})
-    client.post("/admin/swimmer", data={"name": "Wave", "group": "sharks", "paid": "yes", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "token": token(client)})
+    client.post("/admin/swimmer", data={"name": "Wave", "group": "sharks", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = re.search(r'form="edit-(\w+)" name="name" value="Splash"', page).group(1)
     # move Splash up to the Sharks
     reply = client.post(f"/admin/swimmer/{swimmer_id}/edit", follow_redirects=True,
-                        data={"name": "Splash", "group": "sharks", "paid": "yes", "token": token(client)})
+                        data={"name": "Splash", "group": "sharks", "token": token(client)})
     assert "Saved Splash" in reply.get_data(as_text=True)
     assert "Splash" in client.get("/group/sharks").get_data(as_text=True)
     assert "Splash" not in client.get("/group/dolphins").get_data(as_text=True)
     # a name already used in the new group is refused
     reply = client.post(f"/admin/swimmer/{swimmer_id}/edit", follow_redirects=True,
-                        data={"name": "wave", "group": "sharks", "paid": "yes", "token": token(client)})
+                        data={"name": "wave", "group": "sharks", "token": token(client)})
     assert "Pick a nickname" in reply.get_data(as_text=True)
     # and it needs the token and the password
     assert client.post(f"/admin/swimmer/{swimmer_id}/edit", data={"name": "X", "group": "dolphins"}).status_code == 400
@@ -202,8 +202,8 @@ def test_there_is_no_free_trial(client):
         assert "free trial" not in client.get(address).get_data(as_text=True).replace("There is no free trial", "")
     sign_in(client)
     assert "Free trial" not in client.get("/admin").get_data(as_text=True)
-    # a new swimmer is always paid, so they score points straight away
-    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "no", "token": token(client)})
+    # a new swimmer scores points straight away
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "token": token(client)})
     page = client.get("/admin").get_data(as_text=True)
     swimmer_id = page.split('<option value="')[2].split('"')[0]
     client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-02-06", "event": "25 m free",
@@ -306,3 +306,23 @@ def test_a_full_group_says_so(client):
 def test_a_grown_up_can_sign_up_themselves(client):
     page = join_form(client, name="Ravi", age="18", parent="Ravi").get_data(as_text=True)
     assert "Ravi will swim with the Whales" in page
+
+
+def test_families_print_certificates_from_the_group_page(client):
+    sign_in(client)
+    client.post("/admin/swimmer", data={"token": token(client), "name": "Splash", "group": "dolphins"})
+    splash = re.search(r'/admin/swimmer/(\w+)/edit', client.get("/admin").get_data(as_text=True)).group(1)
+    for day, time in (("2027-03-20", "25.00"), ("2027-04-03", "24.00")):
+        client.post("/admin/swim", data={"token": token(client), "race_day": day, "swimmer": splash,
+                                         "event": "25 m free", "time": time, "dq": "no"})
+    client.post("/admin/logout")
+    page = client.get("/group/dolphins").get_data(as_text=True)   # not signed in
+    for title in ("PERSONAL BEST", "LEAGUE RECORD", "MOST IMPROVED", "MOST PBs BROKEN"):
+        assert title in page
+    links = re.findall(r'href="(/certificate/[^"]+)"', page)
+    assert len(links) == 4
+    for link in links:
+        words = client.get(link).get_data(as_text=True)
+        assert "Splash" in words and "window.print()" in words
+    assert "/certificate/" not in client.get("/group/fish").get_data(as_text=True)
+    assert client.get("/certificate/pb/nothing").status_code == 404
