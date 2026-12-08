@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<h2>Race day form</h2>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form class="box" method="post">
+<label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+<button>Sign in</button>
+</form>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">{{ icon }}</div><div>
+<h1>{{ name|upper }}</h1>
+<div class="sub">Ages {{ ages }} · {{ season.strftime('%B %Y') }}{% if page.race_days %} · after {{ page.race_days }} race day{{ 's' if page.race_days != 1 }}{% endif %}</div>
+</div></div>
+
+{% if not page.leaderboard and not page.trial %}
+<h2>Leaderboard</h2>
+<p class="empty">No {{ name }} have raced yet. The leaderboard fills up after the first race day.</p>
+{% else %}
+
+<h2>Leaderboard</h2>
+{% if page.leaderboard %}
+<div class="scroll"><table>
+<tr><th>Place</th><th>Swimmer</th><th class="n">Points</th><th class="n">PBs broken</th><th class="n">Improved</th></tr>
+{% for row in page.leaderboard %}
+<tr><td>{{ row.place }}</td><td>{{ row.name }}</td><td class="n pts">{{ row.points }}</td><td class="n">{{ row.pbs_broken }}</td><td class="n">{{ '%.1f'|format(row.improved) }}%</td></tr>
+{% endfor %}
+</table></div>
+<div class="lead">
+<div class="card"><b>MOST IMPROVED SO FAR</b>{% if page.most_improved %}{{ page.most_improved.name }} · {{ '%.1f'|format(page.most_improved.improved) }}% faster{% else %}Nobody yet{% endif %}</div>
+<div class="card"><b>MOST PBs BROKEN SO FAR</b>{% if page.most_pbs %}{{ page.most_pbs.name }} · {{ page.most_pbs.pbs_broken }} PB{{ 's' if page.most_pbs.pbs_broken != 1 }} 🔔{% else %}Nobody yet{% endif %}</div>
+</div>
+{% else %}
+<p class="empty">No points yet. Swimmers on their free trial get times and PBs, and points start once they join.</p>
+{% endif %}
+
+<h2>PBs</h2>
+<div class="scroll"><table>
+<tr><th>Swimmer</th>{% for event in events %}<th class="n">{{ event }}</th>{% endfor %}</tr>
+{% for row in page.leaderboard + page.trial %}
+<tr><td>{{ row.name }}{% if not row.paid %} <small>(trial)</small>{% endif %}</td>
+{% for event in events %}<td class="n">{% if event in row.pbs %}{% if row.pbs[event].new %}<span class="new">{{ row.pbs[event].time }}</span>{% else %}{{ row.pbs[event].time }}{% endif %}{% else %}—{% endif %}</td>{% endfor %}
+</tr>
+{% endfor %}
+</table></div>
+<p class="note"><span class="new">yellow</span> = new PB this season · — = not swum yet</p>
+{% endif %}
+{% endblock %}

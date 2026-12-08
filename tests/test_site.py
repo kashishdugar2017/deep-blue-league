@@ -1,0 +1,71 @@
+"""The pages open, and the form stays shut without the password."""
+import pytest
+
+from app import create_app
+from store import LocalStore
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("DBL_ADMIN_PASSWORD", "test-password")
+    app = create_app(LocalStore(str(tmp_path / "data.json")))
+    app.config["TESTING"] = True
+    return app.test_client()
+
+
+def token(client):
+    with client.session_transaction() as session:
+        return session["token"]
+
+
+def sign_in(client):
+    return client.post("/admin/login", data={"password": "test-password"})
+
+
+def test_public_pages_open(client):
+    assert client.get("/").status_code == 200
+    for group in ["little-fish", "turtles", "seals", "dolphins", "octopuses", "sharks", "whales"]:
+        assert client.get(f"/group/{group}").status_code == 200
+    assert client.get("/group/mermaids").status_code == 404
+
+
+def test_form_needs_the_password(client):
+    assert client.get("/admin").status_code == 302
+    assert client.post("/admin/swimmer", data={"name": "X", "group": "dolphins"}).status_code == 302
+    assert b"not the password" in client.post("/admin/login", data={"password": "wrong"}).data
+    assert client.get("/admin").status_code == 302
+
+
+def test_form_is_off_when_no_password_is_set(client, monkeypatch):
+    monkeypatch.delenv("DBL_ADMIN_PASSWORD")
+    assert client.post("/admin/login", data={"password": ""}).status_code == 503
+
+
+def test_add_a_swimmer_and_a_swim(client):
+    assert sign_in(client).status_code == 302
+    client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes", "token": token(client)})
+    page = client.get("/admin").get_data(as_text=True)
+    swimmer_id = page.split('<option value="')[2].split('"')[0]
+    client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-01-02", "event": "25 m free",
+                                     "time": "23.41", "dq": "no", "token": token(client)})
+    dolphins = client.get("/group/dolphins").get_data(as_text=True)
+    assert "Splash" in dolphins and "23.41" in dolphins
+
+
+def test_same_name_twice_in_a_group_is_refused(client):
+    sign_in(client)
+    for _ in range(2):
+        reply = client.post("/admin/swimmer", data={"name": "Splash", "group": "dolphins", "paid": "yes",
+                                                    "token": token(client)}, follow_redirects=True)
+    assert "Pick a nickname" in reply.get_data(as_text=True)
+
+
+def test_wrong_event_and_missing_token_are_refused(client):
+    sign_in(client)
+    client.post("/admin/swimmer", data={"name": "Pebble", "group": "turtles", "paid": "yes", "token": token(client)})
+    page = client.get("/admin").get_data(as_text=True)
+    swimmer_id = page.split('<option value="')[2].split('"')[0]
+    reply = client.post("/admin/swim", data={"swimmer": swimmer_id, "race_day": "2027-01-02", "event": "200 m IM",
+                                             "time": "23.41", "token": token(client)}, follow_redirects=True)
+    assert "does not swim that event" in reply.get_data(as_text=True)
+    assert client.post("/admin/swimmer", data={"name": "Sneaky", "group": "turtles"}).status_code == 400

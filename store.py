@@ -1,0 +1,90 @@
+"""Where the league's data lives.
+
+On Google Cloud the data is kept in Firestore. On a laptop, or in tests,
+it is kept in a small JSON file instead, so the site runs with no cloud.
+Both stores offer the same five functions.
+"""
+
+import json
+import os
+import uuid
+
+
+class LocalStore:
+    """Keeps everything in one JSON file. For laptops and tests."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def _load(self):
+        if not os.path.exists(self.path):
+            return {"swimmers": [], "swims": []}
+        with open(self.path, encoding="utf-8") as handle:
+            return json.load(handle)
+
+    def _save(self, data):
+        with open(self.path, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, indent=2, ensure_ascii=False)
+
+    def swimmers(self):
+        return self._load()["swimmers"]
+
+    def swims(self):
+        return self._load()["swims"]
+
+    def add_swimmer(self, swimmer):
+        data = self._load()
+        swimmer = dict(swimmer, id=uuid.uuid4().hex)
+        data["swimmers"].append(swimmer)
+        self._save(data)
+        return swimmer
+
+    def add_swim(self, swim):
+        data = self._load()
+        swim = dict(swim, id=uuid.uuid4().hex)
+        data["swims"].append(swim)
+        self._save(data)
+        return swim
+
+    def delete_swim(self, swim_id):
+        data = self._load()
+        data["swims"] = [s for s in data["swims"] if s["id"] != swim_id]
+        self._save(data)
+
+
+class FirestoreStore:
+    """Keeps swimmers and swims in two Firestore collections."""
+
+    def __init__(self):
+        from google.cloud import firestore  # only needed on Google Cloud
+
+        self.db = firestore.Client()
+
+    def _all(self, collection):
+        return [dict(doc.to_dict(), id=doc.id) for doc in self.db.collection(collection).stream()]
+
+    def swimmers(self):
+        return self._all("swimmers")
+
+    def swims(self):
+        return self._all("swims")
+
+    def add_swimmer(self, swimmer):
+        ref = self.db.collection("swimmers").document()
+        ref.set(swimmer)
+        return dict(swimmer, id=ref.id)
+
+    def add_swim(self, swim):
+        ref = self.db.collection("swims").document()
+        ref.set(swim)
+        return dict(swim, id=ref.id)
+
+    def delete_swim(self, swim_id):
+        self.db.collection("swims").document(swim_id).delete()
+
+
+def make_store():
+    """Firestore when DBL_STORE=firestore, otherwise a local file."""
+    if os.environ.get("DBL_STORE") == "firestore":
+        return FirestoreStore()
+    return LocalStore(os.environ.get("DBL_FILE", "league-data.json"))

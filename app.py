@@ -1,0 +1,158 @@
+"""Deep Blue League website, version 0.
+
+Public pages: the home page and one leaderboard page per age group.
+Private pages: a form for adding swimmers and swims, behind one password.
+"""
+
+import datetime
+import hmac
+import os
+import secrets
+
+from flask import Flask, abort, redirect, render_template, request, session, url_for
+
+import league
+from store import make_store
+
+SEASON_ONE_START = datetime.date(2027, 1, 2)
+
+
+def create_app(store=None):
+    app = Flask(__name__)
+    # The secret key and the form password come from the environment.
+    # They are never written in the code or the repo.
+    app.secret_key = os.environ.get("DBL_SECRET_KEY") or secrets.token_hex(32)
+    app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+    app.config["STORE"] = store or make_store()
+    app.jinja_env.globals["GROUPS"] = league.GROUPS
+
+    def db():
+        return app.config["STORE"]
+
+    def next_race_day(today=None):
+        day = max(today or datetime.date.today(), SEASON_ONE_START)
+        while day.weekday() != 5:  # Saturday
+            day += datetime.timedelta(days=1)
+        return day
+
+    def current_season(swims):
+        if swims:
+            return league.season_of(max(s["race_day"] for s in swims))
+        return next_race_day().strftime("%Y-%m")
+
+    # ---------- public pages ----------
+
+    @app.get("/")
+    def home():
+        return render_template("home.html", next_race=next_race_day())
+
+    @app.get("/group/<group>")
+    def group(group):
+        if group not in league.GROUPS:
+            abort(404)
+        swims = db().swims()
+        season = current_season(swims)
+        page = league.group_page(group, db().swimmers(), swims, season)
+        name, icon, ages, events = league.GROUPS[group]
+        season_date = datetime.date(int(season[:4]), int(season[5:]), 1)
+        return render_template("group.html", key=group, name=name, icon=icon, ages=ages,
+                               events=events, page=page, season=season_date)
+
+    # ---------- the private form ----------
+
+    def password():
+        return os.environ.get("DBL_ADMIN_PASSWORD", "")
+
+    def signed_in():
+        return session.get("admin") is True
+
+    def check_token():
+        sent = request.form.get("token", "")
+        if not hmac.compare_digest(sent, session.get("token", "")):
+            abort(400)
+
+    @app.route("/admin/login", methods=["GET", "POST"])
+    def login():
+        if not password():
+            return render_template("login.html", error="The form is switched off: no password is set."), 503
+        error = None
+        if request.method == "POST":
+            if hmac.compare_digest(request.form.get("password", "").encode(), password().encode()):
+                session.clear()
+                session["admin"] = True
+                session["token"] = secrets.token_hex(16)
+                return redirect(url_for("admin"))
+            error = "That is not the password."
+        return render_template("login.html", error=error)
+
+    @app.post("/admin/logout")
+    def logout():
+        session.clear()
+        return redirect(url_for("home"))
+
+    @app.get("/admin")
+    def admin():
+        if not signed_in():
+            return redirect(url_for("login"))
+        swimmers = sorted(db().swimmers(), key=lambda s: (s["group"], s["name"]))
+        names = {s["id"]: s for s in swimmers}
+        recent = sorted(db().swims(), key=lambda s: (s["race_day"], s["id"]), reverse=True)[:30]
+        for swim in recent:
+            swim["shown"] = league.format_time(swim["time"])
+            swim["name"] = names.get(swim["swimmer"], {}).get("name", "?")
+        return render_template("admin.html", swimmers=swimmers, recent=recent,
+                               today=next_race_day().isoformat(), token=session["token"],
+                               message=request.args.get("message"), error=request.args.get("error"))
+
+    def back(**words):
+        return redirect(url_for("admin", **words))
+
+    @app.post("/admin/swimmer")
+    def add_swimmer():
+        if not signed_in():
+            return redirect(url_for("login"))
+        check_token()
+        name = " ".join(request.form.get("name", "").split())[:30]
+        group_key = request.form.get("group", "")
+        if not name or group_key not in league.GROUPS:
+            return back(error="A swimmer needs a name and an age group.")
+        same = [s for s in db().swimmers() if s["group"] == group_key and s["name"].lower() == name.lower()]
+        if same:
+            return back(error=f"There is already a {name} in that group. Pick a nickname.")
+        db().add_swimmer({"name": name, "group": group_key, "paid": request.form.get("paid") == "yes",
+                          "joined": datetime.date.today().isoformat()})
+        return back(message=f"Added {name}.")
+
+    @app.post("/admin/swim")
+    def add_swim():
+        if not signed_in():
+            return redirect(url_for("login"))
+        check_token()
+        swimmer = next((s for s in db().swimmers() if s["id"] == request.form.get("swimmer")), None)
+        if swimmer is None:
+            return back(error="Pick a swimmer.")
+        event = request.form.get("event", "")
+        if event not in league.GROUPS[swimmer["group"]][3]:
+            return back(error=f"{swimmer['name']}'s group does not swim that event.")
+        try:
+            race_day = datetime.date.fromisoformat(request.form.get("race_day", "")).isoformat()
+            time = league.parse_time(request.form.get("time", ""))
+        except ValueError:
+            return back(error="Check the date and the time. Times look like 23.41 or 2:08.44.")
+        db().add_swim({"swimmer": swimmer["id"], "race_day": race_day, "event": event,
+                       "time": time, "dq": request.form.get("dq") == "yes"})
+        return back(message=f"Saved {swimmer['name']}, {event}, {league.format_time(time)}.")
+
+    @app.post("/admin/swim/<swim_id>/delete")
+    def delete_swim(swim_id):
+        if not signed_in():
+            return redirect(url_for("login"))
+        check_token()
+        db().delete_swim(swim_id)
+        return back(message="Swim deleted.")
+
+    return app
+
+
+if __name__ == "__main__":
+    create_app().run(debug=True, port=8080)

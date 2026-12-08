@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>DEEP BLUE LEAGUE</h1>
+<div class="bar"></div>
+<p class="desc"><b class="n">Deep Blue League</b> is a Saturday swim league for every age and every speed, from babies to grown-ups. Race people your age, beat your times, earn points. Your first month is free. <b>ANYONE IS WELCOME.</b></p>
+<nav class="tabs">
+{% for key, (name, icon, ages, events) in GROUPS.items() %}
+<a class="tab" href="{{ url_for('group', group=key) }}">{{ ages }}<span class="i">{{ icon }}</span>{{ name }}</a>
+{% endfor %}
+</nav>
+<div class="next">
+<div class="g">GET READY: <span>NEXT RACE ON {{ next_race.strftime('%-d %b').upper() }}</span></div>
+{% if next_race.year == 2027 and next_race.month == 1 %}<div class="s">Season 1 is the PB-setting month</div>{% endif %}
+</div>
+<div class="facts">
+<div>1 season = one month</div>
+<div>Call us: number coming soon</div>
+<div>Anybody can help or swim</div>
+<div>Every Saturday: races 9–11 am</div>
+<div>1st month = free</div>
+<div>2nd season (paid) = kit</div>
+<div>Location: to be confirmed</div>
+<div>Payment: ₹1,000 per season · family discounts</div>
+</div>
+{% endblock %}

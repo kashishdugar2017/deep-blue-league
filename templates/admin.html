@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Race day form · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a>
+<form method="post" action="{{ url_for('logout') }}"><button class="small">Sign out</button></form></div>
+<div class="bar"></div>
+{% if message %}<p class="ok">{{ message }}</p>{% endif %}
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+<form class="box" method="post" action="{{ url_for('add_swim') }}">
+<h2>Add a swim</h2>
+<input type="hidden" name="token" value="{{ token }}">
+<label>Race date <input type="date" name="race_day" value="{{ today }}" required></label>
+<label>Swimmer <select name="swimmer" required>
+<option value="">Pick a swimmer</option>
+{% for key, (name, icon, ages, events) in GROUPS.items() %}
+<optgroup label="{{ icon }} {{ name }}">
+{% for s in swimmers if s.group == key %}<option value="{{ s.id }}">{{ s.name }}{% if not s.paid %} (trial){% endif %}</option>{% endfor %}
+</optgroup>
+{% endfor %}
+</select></label>
+<label>Event <select name="event" required>
+<option value="">Pick an event</option>
+{% for key, (name, icon, ages, events) in GROUPS.items() %}
+<optgroup label="{{ icon }} {{ name }}">
+{% for event in events %}<option>{{ event }}</option>{% endfor %}
+</optgroup>
+{% endfor %}
+</select></label>
+<label>Time <input name="time" placeholder="23.41 or 2:08.44" inputmode="decimal" required></label>
+<label>DQ? <select name="dq"><option value="no">No</option><option value="yes">Yes, disqualified</option></select></label>
+<button>Save swim</button>
+</form>
+
+<form class="box" method="post" action="{{ url_for('add_swimmer') }}">
+<h2>Add a swimmer</h2>
+<input type="hidden" name="token" value="{{ token }}">
+<label>First name or nickname <input name="name" maxlength="30" required></label>
+<label>Age group <select name="group" required>
+{% for key, (name, icon, ages, events) in GROUPS.items() %}<option value="{{ key }}">{{ icon }} {{ name }} ({{ ages }})</option>{% endfor %}
+</select></label>
+<label>Trial or paid <select name="paid"><option value="no">Free trial</option><option value="yes">Paid</option></select></label>
+<button>Add swimmer</button>
+</form>
+
+<h2>Last 30 swims</h2>
+<div class="scroll"><table>
+<tr><th>Date</th><th>Swimmer</th><th>Event</th><th class="n">Time</th><th></th></tr>
+{% for swim in recent %}
+<tr><td>{{ swim.race_day }}</td><td>{{ swim.name }}</td><td>{{ swim.event }}</td><td class="n">{{ swim.shown }}{% if swim.dq %} DQ{% endif %}</td>
+<td><form method="post" action="{{ url_for('delete_swim', swim_id=swim.id) }}"><input type="hidden" name="token" value="{{ token }}"><button class="small">Delete</button></form></td></tr>
+{% else %}
+<tr><td colspan="5">No swims yet.</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">Nobody types places or points. The site works them out from the times.</p>
+{% endblock %}
