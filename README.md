@@ -3,7 +3,7 @@
 A Saturday swim league for every age and every speed, from babies to grown-ups.
 Race people your age, beat your own times, earn points. Anyone is welcome.
 
-Planned by Kashish. Season 1 is planned for January 2027.
+Planned by Kashish. Season 1 is planned for February 2027.
 
 ## What is in this repo
 
@@ -12,10 +12,10 @@ Planned by Kashish. Season 1 is planned for January 2027.
 | `Deep Blue League Public Plan.pdf` | The full plan: age groups, events, points, rules, race day jobs and the website |
 | `Deep Blue League Home Page.png` | A picture of the home page design |
 | `Deep Blue League Dolphins Page.png` | An age group page: leaderboard and PBs |
-| `Deep Blue League Records Page.png` | League records, and PBs broken last Saturday |
+| `Deep Blue League Records Page_1.png` | League records, and PBs broken last Saturday |
 | `Deep Blue League Packing List Page.png` | What to bring on race day |
 | `Deep Blue League Rules Page.png` | Rules, and roles on race day |
-| `Deep Blue League Fun Page.png` | The bells, cheer cards, dress-up day and the relay |
+| `Deep Blue League Fun Page_1.png` | The bells, cheer cards, dress-up day and the relay |
 
 ## The league in short
 

@@ -14,7 +14,7 @@ from flask import Flask, abort, redirect, render_template, request, session, url
 import league
 from store import make_store
 
-SEASON_ONE_START = datetime.date(2027, 1, 2)
+SEASON_ONE_START = datetime.date(2027, 2, 6)
 
 
 def create_app(store=None):
