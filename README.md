@@ -5,7 +5,7 @@ Race people your age, beat your own times, earn points. Every speed is welcome.
 
 Founded and designed by Kashish. Season 1 starts on Saturday 6 February 2027.
 
-**Website:** https://deep-blue-league-917811303105.asia-south1.run.app/
+**Website:** https://deepblueleague.org
 
 ## The league in short
 
