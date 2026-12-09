@@ -6,6 +6,7 @@ Private pages: a form for adding swimmers and swims, behind one password.
 
 import datetime
 import hmac
+import json
 import os
 import secrets
 import time
@@ -13,6 +14,7 @@ import time
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 
 import league
+import payments
 from store import make_store
 
 SEASON_ONE_START = datetime.date(2027, 2, 6)
@@ -199,11 +201,67 @@ def create_app(store=None):
             return join_page(f"Sorry, the {league.GROUPS[group_key][0]} are full this season. Call us to go on the waiting list.", form)
 
         signup_times[visitor()].append(time.time())
-        db().add_signup({"name": name, "age": age, "group": group_key, "parent": parent,
-                         "phone": phone, "sent": datetime.date.today().isoformat()})
+        signup = db().add_signup({"name": name, "age": age, "group": group_key, "parent": parent,
+                                  "phone": phone, "sent": datetime.date.today().isoformat()})
         name_of_group, icon, _ages, _events = league.GROUPS[group_key]
-        return render_template("joined.html", name=name, parent=parent,
-                               group=name_of_group, icon=icon)
+        if not payments.switched_on():
+            return render_template("joined.html", name=name, parent=parent,
+                                   group=name_of_group, icon=icon, paid=False)
+        try:
+            order_id = payments.create_order(signup["id"], {"signup": signup["id"], "swimmer": name})
+        except Exception:
+            return render_template("joined.html", name=name, parent=parent,
+                                   group=name_of_group, icon=icon, paid=False)
+        db().update_signup(signup["id"], {"order": order_id})
+        return render_template("pay.html", name=name, parent=parent, phone=phone,
+                               group=name_of_group, icon=icon, order_id=order_id,
+                               key_id=payments.key_id(), amount=payments.FEE_PAISE,
+                               token=join_token())
+
+    def let_in(order_id):
+        """Turns a paid sign-up into a swimmer. Safe to call twice for one payment."""
+        if any(s.get("order") == order_id for s in db().swimmers()):
+            return "already"
+        signup = next((s for s in db().signups() if s.get("order") == order_id), None)
+        if signup is None:
+            return None
+        name = signup["name"]
+        if any(s["group"] == signup["group"] and s["name"].lower() == name.lower() for s in db().swimmers()):
+            name = f"{name} {signup['parent'][:1].upper()}."   # two of the same name in a group
+        db().add_swimmer({"name": name, "group": signup["group"], "order": order_id,
+                          "joined": datetime.date.today().isoformat()})
+        db().delete_signup(signup["id"])
+        return signup
+
+    @app.post("/join/paid")
+    def join_paid():
+        if not hmac.compare_digest(request.form.get("token", ""), session.get("join_token", "")):
+            abort(400)
+        order_id = request.form.get("razorpay_order_id", "")
+        if not payments.payment_is_real(order_id, request.form.get("razorpay_payment_id", ""),
+                                        request.form.get("razorpay_signature", "")):
+            abort(400)
+        signup = let_in(order_id)
+        if signup in (None, "already"):
+            return render_template("joined.html", paid=True, name=None)
+        name_of_group, icon, _ages, _events = league.GROUPS[signup["group"]]
+        return render_template("joined.html", name=signup["name"], parent=signup["parent"],
+                               group=name_of_group, icon=icon, paid=True)
+
+    @app.post("/razorpay/webhook")
+    def razorpay_webhook():
+        raw = request.get_data()
+        if not payments.webhook_is_real(raw, request.headers.get("X-Razorpay-Signature", "")):
+            abort(400)
+        try:
+            event = json.loads(raw)
+        except ValueError:
+            abort(400)
+        if event.get("event") in ("order.paid", "payment.captured"):
+            payment = event.get("payload", {}).get("payment", {}).get("entity", {})
+            if payment.get("order_id"):
+                let_in(payment["order_id"])
+        return "ok"
 
     # ---------- helping and the survey ----------
 

@@ -77,6 +77,13 @@ class LocalStore:
         self._save(data)
         return signup
 
+    def update_signup(self, signup_id, changes):
+        data = self._load()
+        for signup in data["signups"]:
+            if signup["id"] == signup_id:
+                signup.update(changes)
+        self._save(data)
+
     def delete_signup(self, signup_id):
         data = self._load()
         data["signups"] = [s for s in data["signups"] if s["id"] != signup_id]
@@ -146,6 +153,9 @@ class FirestoreStore:
         ref = self.db.collection("signups").document()
         ref.set(signup)
         return dict(signup, id=ref.id)
+
+    def update_signup(self, signup_id, changes):
+        self.db.collection("signups").document(signup_id).update(changes)
 
     def delete_signup(self, signup_id):
         self.db.collection("signups").document(signup_id).delete()

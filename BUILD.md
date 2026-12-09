@@ -39,3 +39,17 @@ These are set in the Cloud Run service, never in the code or the repo.
 | `DBL_SECRET_KEY` | A long random string, so sign-ins survive a restart |
 
 The Cloud project needs Firestore switched on in Native mode, and the Cloud Run service account needs the "Cloud Datastore User" role.
+
+## Paying online with Razorpay
+
+Online payment at sign-up is switched off until these three values are set on the Cloud Run service (never in the code):
+
+| Name | Where it comes from |
+|---|---|
+| `RAZORPAY_KEY_ID` | Razorpay dashboard → API Keys |
+| `RAZORPAY_KEY_SECRET` | Razorpay dashboard → API Keys (shown once) |
+| `RAZORPAY_WEBHOOK_SECRET` | The secret you type when adding the webhook |
+
+Webhook URL: `https://deepblueleague.org/razorpay/webhook`, events `order.paid` and `payment.captured`.
+
+Use Razorpay's **Test mode** keys first. Without the keys, sign-ups work as before and Admin presses "Paid: add".

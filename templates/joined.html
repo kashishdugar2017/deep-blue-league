@@ -3,10 +3,18 @@
 {% block body %}
 <div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
 <div class="bar"></div>
+{% if paid %}
+<div class="head"><div class="i">{{ icon or '🌊' }}</div><div>
+<h1>YOU'RE IN!</h1>
+<div class="sub">{% if name %}{{ name }} will swim with the {{ group }}{% else %}Your payment is done{% endif %}</div>
+</div></div>
+<p>Thank you, the ₹2,000 is paid{% if name %} and {{ name }} is in the league{% endif %}. Every swimmer gets a waterproof Surge sticker.</p>
+{% else %}
 <div class="head"><div class="i">{{ icon }}</div><div>
 <h1>THANK YOU!</h1>
 <div class="sub">{{ name }} will swim with the {{ group }}</div>
 </div></div>
 <p>We will call {{ parent }} soon to take the ₹2,000 fee. Once it is paid, {{ name }} is in the league and gets a waterproof Surge sticker.</p>
+{% endif %}
 <p><a href="{{ url_for('packing') }}">See what to bring on race day →</a></p>
 {% endblock %}
