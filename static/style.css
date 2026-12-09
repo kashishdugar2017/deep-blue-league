@@ -136,3 +136,6 @@ form.survey legend { font-weight:700; margin-bottom:6px; }
 .faces input:focus-visible + span { outline:3px solid var(--sky); }
 .again label { display:inline-flex; gap:6px; margin-right:18px; align-items:center; }
 form.survey textarea { font:inherit; padding:8px; border:2px solid var(--pale); border-radius:8px; width:100%; box-sizing:border-box; }
+.brand { display:flex; align-items:center; gap:12px; }
+.brand .surge { width:clamp(70px,16vw,120px); height:auto; flex:none; }
+.surge-small { width:56px; height:auto; flex:none; }

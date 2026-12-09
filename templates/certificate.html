@@ -10,6 +10,7 @@ body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #0b3a66
 .frame { height: 100%; border: 3mm double #0b3a66; border-radius: 6mm; display: flex; flex-direction: column;
          align-items: center; justify-content: center; text-align: center; padding: 10mm;
          background: linear-gradient(#fff 70%, #e3f0fb); }
+.surge { height: 26mm; margin-bottom: 2mm; }
 .league { letter-spacing: .4em; font-weight: 800; font-size: 14pt; color: #1f78c1; }
 .icon { font-size: 54pt; margin: 4mm 0 0; }
 h1 { font-size: 40pt; margin: 2mm 0 6mm; letter-spacing: .06em; }
@@ -27,6 +28,7 @@ h1 { font-size: 40pt; margin: 2mm 0 6mm; letter-spacing: .06em; }
 <body>
 <div class="bar"><button onclick="window.print()">🖨️ Print</button></div>
 <div class="page"><div class="frame">
+<img class="surge" src="{{ url_for('static', filename='surge.svg') }}" alt="Surge">
 <div class="league">DEEP BLUE LEAGUE</div>
 <div class="icon">{% if cert.kind == "record" %}🛎️{% elif cert.kind == "pb" %}🔔{% else %}🏆{% endif %} {{ icon }}</div>
 <h1>{{ title }}</h1>
