@@ -25,7 +25,7 @@ Founded and designed by Kashish. Season 1 starts on Saturday 6 February 2027.
 - **The PB bell** rings for every PB. **The record bell** rings for every league record.
 - **₹2,000 a season**, paid when you join. No free trial. Family discount: ₹100 off for 3 swimmers, ₹200 off for 4.
 - **At most 12 swimmers** in each group.
-- Every swimmer gets a mascot cap, with the League's mascot on it, and a "Race well" note.
+- Every swimmer gets a mascot cap with Surge, the League's wave mascot, on it, and a "Race well" note.
 
 ## The website
 

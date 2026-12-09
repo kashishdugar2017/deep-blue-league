@@ -212,7 +212,7 @@ def test_there_is_no_free_trial(client):
 
 
 def test_kit_comes_when_you_join(client):
-    assert "A mascot cap and a &#34;Race well&#34; note when you join" in client.get("/").get_data(as_text=True) or 'A mascot cap and a "Race well" note when you join' in client.get("/").get_data(as_text=True)
+    assert "A mascot cap with Surge 🌊 and a &#34;Race well&#34; note when you join" in client.get("/").get_data(as_text=True) or 'A mascot cap with Surge 🌊 and a "Race well" note when you join' in client.get("/").get_data(as_text=True)
     assert "Season 2" not in client.get("/rules").get_data(as_text=True).replace("Records start in Season 2", "")
 
 
@@ -440,3 +440,10 @@ def test_helper_and_survey_spam_guards(client):
     assert form_post(client, "/survey", rating="3", again="no").status_code == 429
     assert form_post(client, "/help", website="x", name="Bot").status_code == 302
     assert client.post("/survey", data={"rating": "5"}).status_code == 400   # no token
+
+
+def test_surge_the_mascot(client):
+    assert "surge.svg" in client.get("/").get_data(as_text=True)
+    assert "Meet Surge" in client.get("/about").get_data(as_text=True)
+    assert "Surge" in client.get("/rules").get_data(as_text=True)
+    assert client.get("/static/surge.svg").status_code == 200

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 110 530 345" role="img" aria-label="Surge, the Deep Blue League mascot">
+  
+  <!-- breaking wave: rises from the left, curls over at the top right -->
+  <path d="M70 440
+           C130 420 170 330 210 250
+           C255 165 330 120 410 130
+           C480 140 520 195 512 252
+           C505 300 460 322 425 305
+           C395 290 392 252 418 238
+           C440 226 462 240 458 262
+           C470 225 450 190 405 188
+           C340 186 300 240 300 320
+           C300 375 330 420 370 440 Z"
+        fill="#1f7ac4" stroke="#0b3d6b" stroke-width="14" stroke-linejoin="round"/>
+  <!-- light stripe along the top of the wave -->
+  <path d="M232 300 C255 255 280 222 312 196" fill="none" stroke="#1f9bd6" stroke-width="22" stroke-linecap="round"/>
+
+  <!-- face on the front of the wave -->
+  <circle cx="222" cy="352" r="14" fill="#0b3d6b"/>
+  <circle cx="264" cy="338" r="14" fill="#0b3d6b"/>
+  <path d="M222 388 Q249 407 274 374" fill="none" stroke="#0b3d6b" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- sea line -->
+  <path d="M50 440 H550" stroke="#0b3d6b" stroke-width="14" stroke-linecap="round"/>
+  <!-- small splash dots off the curl -->
+  <circle cx="535" cy="300" r="9" fill="#1f9bd6"/>
+  <circle cx="552" cy="335" r="6" fill="#1f9bd6"/>
+</svg>
