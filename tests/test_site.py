@@ -455,6 +455,65 @@ def test_fun_page_has_the_chants(client):
     assert "Little fins, big splash!" in page and "Deep Blue League, swim to the top!" in page
 
 
+def test_without_razorpay_keys_sign_up_works_as_before(client, monkeypatch):
+    monkeypatch.delenv("RAZORPAY_KEY_ID", raising=False)
+    page = join_form(client).get_data(as_text=True)
+    assert "We will call Asha" in page and "checkout.razorpay.com" not in page
+
+
+def razorpay_on(monkeypatch):
+    import payments
+    monkeypatch.setenv("RAZORPAY_KEY_ID", "rzp_test_x")
+    monkeypatch.setenv("RAZORPAY_KEY_SECRET", "test-secret")
+    monkeypatch.setenv("RAZORPAY_WEBHOOK_SECRET", "hook-secret")
+    monkeypatch.setattr(payments, "create_order", lambda receipt, notes: "order_ABC")
+
+
+def sign(secret, text):
+    import hashlib, hmac as h
+    return h.new(secret.encode(), text.encode() if isinstance(text, str) else text, hashlib.sha256).hexdigest()
+
+
+def test_paying_online_lets_the_swimmer_in(client, monkeypatch):
+    razorpay_on(monkeypatch)
+    page = join_form(client).get_data(as_text=True)
+    assert "Pay ₹2,000" in page and '"order_ABC"' in page and "test-secret" not in page
+    with client.session_transaction() as session:
+        sent = session["join_token"]
+    data = {"token": sent, "razorpay_order_id": "order_ABC", "razorpay_payment_id": "pay_1",
+            "razorpay_signature": sign("test-secret", "order_ABC|pay_1")}
+    assert "RE IN!" in client.post("/join/paid", data=data).get_data(as_text=True)
+    assert client.post("/join/paid", data=data).status_code == 200      # twice is safe
+    sign_in(client)
+    admin = client.get("/admin").get_data(as_text=True)
+    assert 'value="Splash"' in admin and "Sign-ups waiting" not in admin
+    assert admin.count('value="Splash"') == 1
+
+
+def test_a_fake_payment_is_refused(client, monkeypatch):
+    razorpay_on(monkeypatch)
+    join_form(client)
+    with client.session_transaction() as session:
+        sent = session["join_token"]
+    reply = client.post("/join/paid", data={"token": sent, "razorpay_order_id": "order_ABC",
+                                            "razorpay_payment_id": "pay_1", "razorpay_signature": "made-up"})
+    assert reply.status_code == 400
+    sign_in(client)
+    assert "Sign-ups waiting (1)" in client.get("/admin").get_data(as_text=True)
+
+
+def test_the_razorpay_webhook_lets_the_swimmer_in_if_the_page_was_closed(client, monkeypatch):
+    import json
+    razorpay_on(monkeypatch)
+    join_form(client)
+    body = json.dumps({"event": "order.paid", "payload": {"payment": {"entity": {"order_id": "order_ABC"}}}}).encode()
+    assert client.post("/razorpay/webhook", data=body, headers={"X-Razorpay-Signature": "wrong"}).status_code == 400
+    assert client.post("/razorpay/webhook", data=body,
+                       headers={"X-Razorpay-Signature": sign("hook-secret", body)}).status_code == 200
+    sign_in(client)
+    admin = client.get("/admin").get_data(as_text=True)
+    assert 'value="Splash"' in admin and "Sign-ups waiting" not in admin
+
 def test_no_upi_id_means_no_qr(client, monkeypatch):
     monkeypatch.delenv("DBL_UPI_ID", raising=False)
     page = join_form(client).get_data(as_text=True)
@@ -466,3 +525,20 @@ def test_upi_qr_with_2000_filled_in(client, monkeypatch):
     page = join_form(client).get_data(as_text=True)
     assert "Pay ₹2,000 by UPI" in page and "<svg" in page
     assert "upi://pay?pa=league%40okbank" in page and "am=2000.00" in page and "tn=DBL%20Splash" in page
+
+
+def test_razorpay_wins_over_the_upi_qr_when_both_are_set(client, monkeypatch):
+    razorpay_on(monkeypatch)
+    monkeypatch.setenv("DBL_UPI_ID", "league@okbank")
+    page = join_form(client).get_data(as_text=True)
+    assert "Pay ₹2,000" in page and "checkout.razorpay.com" in page and "upi://" not in page
+
+
+def test_upi_qr_is_the_backup_when_razorpay_fails(client, monkeypatch):
+    import payments
+    razorpay_on(monkeypatch)
+    monkeypatch.setenv("DBL_UPI_ID", "league@okbank")
+    def broken(receipt, notes):
+        raise OSError("Razorpay down")
+    monkeypatch.setattr(payments, "create_order", broken)
+    assert "Pay ₹2,000 by UPI" in join_form(client).get_data(as_text=True)

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Pay · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">{{ icon }}</div><div>
+<h1>ONE LAST STEP</h1>
+<div class="sub">{{ name }} will swim with the {{ group }}</div>
+</div></div>
+<p>Pay the season fee of <b>₹2,000</b> to finish signing up. As soon as it is paid, {{ name }} is in the league.</p>
+<p><button id="pay" class="signup">💳 Pay ₹2,000</button></p>
+<p class="note">Payments are handled safely by Razorpay. We never see card or bank details. Paying for 3 or more swimmers, or can't pay online? Call <a href="tel:+916282937143">+91 62829 37143</a>.</p>
+<form id="done" method="post" action="{{ url_for('join_paid') }}">
+<input type="hidden" name="token" value="{{ token }}">
+<input type="hidden" name="razorpay_order_id">
+<input type="hidden" name="razorpay_payment_id">
+<input type="hidden" name="razorpay_signature">
+</form>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const options = {
+  key: {{ key_id|tojson }},
+  amount: {{ amount|tojson }},
+  currency: "INR",
+  name: "Deep Blue League",
+  description: "Season fee",
+  order_id: {{ order_id|tojson }},
+  prefill: { name: {{ parent|tojson }}, contact: {{ phone|tojson }} },
+  theme: { color: "#0b3d6b" },
+  handler: function (reply) {
+    const f = document.getElementById("done");
+    f.razorpay_order_id.value = reply.razorpay_order_id;
+    f.razorpay_payment_id.value = reply.razorpay_payment_id;
+    f.razorpay_signature.value = reply.razorpay_signature;
+    f.submit();
+  }
+};
+document.getElementById("pay").onclick = function () { new Razorpay(options).open(); };
+</script>
+{% endblock %}

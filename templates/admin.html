@@ -19,7 +19,7 @@
 <td>{{ GROUPS[s.group][1] }} {{ GROUPS[s.group][0] }}</td>
 <td>{{ s.parent }}</td>
 <td><a href="tel:{{ s.phone|replace(' ', '') }}">{{ s.phone }}</a></td>
-<td>{{ s.sent }}</td>
+<td>{{ s.sent }}{% if s.order %}<br><small>Started paying online, not finished</small>{% endif %}</td>
 <td><form id="add-{{ s.id }}" method="post" action="{{ url_for('accept_signup', signup_id=s.id) }}"><input type="hidden" name="token" value="{{ token }}"><button class="save">Paid: add</button></form></td>
 <td><form method="post" action="{{ url_for('delete_signup', signup_id=s.id) }}" onsubmit="return confirm('Remove this sign-up?')"><input type="hidden" name="token" value="{{ token }}"><button class="small">Remove</button></form></td>
 </tr>
