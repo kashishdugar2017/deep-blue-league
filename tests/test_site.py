@@ -212,7 +212,8 @@ def test_there_is_no_free_trial(client):
 
 
 def test_kit_comes_when_you_join(client):
-    assert "A waterproof Surge 🌊 sticker and a &#34;Race well&#34; note when you join" in client.get("/").get_data(as_text=True) or 'A waterproof Surge 🌊 sticker and a "Race well" note when you join' in client.get("/").get_data(as_text=True)
+    assert "A waterproof Surge 🌊 sticker when you join" in client.get("/").get_data(as_text=True)
+    assert "Race well" not in client.get("/").get_data(as_text=True)
     assert "Season 2" not in client.get("/rules").get_data(as_text=True).replace("Records start in Season 2", "")
 
 
