@@ -453,3 +453,16 @@ def test_surge_the_mascot(client):
 def test_fun_page_has_the_chants(client):
     page = client.get("/fun").get_data(as_text=True)
     assert "Little fins, big splash!" in page and "Deep Blue League, swim to the top!" in page
+
+
+def test_no_upi_id_means_no_qr(client, monkeypatch):
+    monkeypatch.delenv("DBL_UPI_ID", raising=False)
+    page = join_form(client).get_data(as_text=True)
+    assert "We will call Asha" in page and "upi://" not in page
+
+
+def test_upi_qr_with_2000_filled_in(client, monkeypatch):
+    monkeypatch.setenv("DBL_UPI_ID", "league@okbank")
+    page = join_form(client).get_data(as_text=True)
+    assert "Pay ₹2,000 by UPI" in page and "<svg" in page
+    assert "upi://pay?pa=league%40okbank" in page and "am=2000.00" in page and "tn=DBL%20Splash" in page
