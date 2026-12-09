@@ -447,3 +447,8 @@ def test_surge_the_mascot(client):
     assert "Meet Surge" in client.get("/about").get_data(as_text=True)
     assert "Surge" in client.get("/rules").get_data(as_text=True)
     assert client.get("/static/surge.svg").status_code == 200
+
+
+def test_fun_page_has_the_chants(client):
+    page = client.get("/fun").get_data(as_text=True)
+    assert "Little fins, big splash!" in page and "Deep Blue League, swim to the top!" in page
