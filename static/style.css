@@ -106,3 +106,16 @@ form.join .tickrow { grid-column:1/-1; display:flex; gap:10px; align-items:flex-
 form.join .tickrow input { width:22px; height:22px; flex:none; }
 a.signup { display:block; text-align:center; background:var(--navy); color:#fff; text-decoration:none; font-weight:800; font-size:1.15rem; border-radius:10px; padding:12px; margin:12px 0; }
 a.signup:hover { opacity:.9; }
+.tab .meter { display:block; font-size:.72rem; font-weight:600; color:var(--blue); margin-top:3px; }
+.tab .meter.full { color:#b3261e; font-weight:800; }
+.next .count { font-weight:900; font-size:clamp(1.1rem,4vw,1.7rem); color:var(--navy); margin-top:10px; }
+.star { border:2px solid var(--gold); background:#fff9e0; border-radius:12px; padding:14px; text-align:center; margin:0 0 24px; }
+.star .t { font-weight:800; color:var(--blue); letter-spacing:.05em; font-size:.85rem; }
+.star .who { font-weight:900; font-size:1.6rem; color:var(--navy); margin:4px 0; }
+.ring { display:inline-block; transform-origin:50% 0; animation:ring 2.4s ease-in-out infinite; }
+@keyframes ring { 0%,60%,100% { transform:rotate(0); } 10% { transform:rotate(18deg); } 20% { transform:rotate(-16deg); } 30% { transform:rotate(12deg); } 40% { transform:rotate(-8deg); } 50% { transform:rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .ring { animation:none; } }
+.cal { list-style:none; padding:0; display:grid; gap:8px; }
+.cal li { border:2px solid var(--pale); border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; gap:10px; }
+.cal li.soon { border-color:var(--gold); background:#fff9e0; font-weight:800; }
+.cal li.done { color:#7a8a99; }

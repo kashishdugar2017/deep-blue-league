@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Calendar · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">📅</div><div>
+<h1>CALENDAR</h1>
+<div class="sub">Every other Saturday, races 9–11 am</div>
+</div></div>
+{% for season in seasons %}
+<h2>{{ season.name }}</h2>
+<ul class="cal">
+{% for d in season.days %}
+<li class="{% if d.next %}soon{% elif d.done %}done{% endif %}"><span>Race day {{ loop.index }}: {{ d.day.strftime('%A %-d %B %Y') }}</span><span>{% if d.next %}⭐ Next{% elif d.done %}✓ Done{% endif %}</span></li>
+{% endfor %}
+</ul>
+{% endfor %}
+<p class="note">Your best 3 race days in a season count.</p>
+{% endblock %}
