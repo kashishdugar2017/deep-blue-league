@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Results · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">⏱️</div><div>
+<h1>RESULTS</h1>
+<div class="sub">Every race, every time</div>
+</div></div>
+{% if days %}
+<ul class="cal">
+{% for day in days %}<li><a href="{{ url_for('results', race_day=day.isoformat()) }}">{{ day.strftime('%A %-d %B %Y') }}</a><span>→</span></li>{% endfor %}
+</ul>
+{% else %}
+<p class="empty">No races yet. Results appear here after each race day.</p>
+{% endif %}
+{% endblock %}

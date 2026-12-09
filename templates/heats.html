@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Heats · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top noprint"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">🏊</div><div>
+<h1>HEATS</h1>
+<div class="sub">Next race day: {{ day.strftime('%A %-d %B %Y') }}</div>
+</div></div>
+<p class="note">Who swims in which heat and lane. Swimmers are sorted by their best time; the fastest heat swims last. {{ lanes }} lanes for now, until the pool is confirmed.</p>
+<p class="noprint"><button onclick="window.print()">🖨️ Print</button></p>
+{% if groups %}
+{% for group in groups %}
+<h2>{{ group.icon }} {{ group.name }}</h2>
+{% for ev in group.events %}
+<h3>{{ ev.event }}</h3>
+{% for heat in ev.heats %}
+<div class="scroll"><table class="heat">
+<tr><th colspan="3">Heat {{ loop.index }} of {{ ev.heats|length }}</th></tr>
+{% for r in heat %}<tr><td class="n">Lane {{ r.lane }}</td><td>{{ r.name }}</td><td class="n">{{ r.seed }}</td></tr>{% endfor %}
+</table></div>
+{% endfor %}
+{% endfor %}
+{% endfor %}
+{% else %}
+<p class="empty">No swimmers yet. Heats appear here once swimmers join.</p>
+{% endif %}
+{% endblock %}

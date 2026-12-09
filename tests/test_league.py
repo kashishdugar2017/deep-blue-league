@@ -168,3 +168,21 @@ def test_swimmer_of_the_day_has_the_biggest_pb_in_percent():
     star = league.swimmer_of_the_day(people, swims)
     assert star["name"] == "Wave" and round(star["percent"]) == 8
     assert league.swimmer_of_the_day(people, swims[:2]) is None   # first swims are not PBs
+
+
+def test_results_give_places_and_put_dq_last():
+    people = [swimmer("a", "A"), swimmer("b", "B"), swimmer("c", "C")]
+    swims = [swim("1", "a", "2027-02-06", 2500), swim("2", "b", "2027-02-06", 2400),
+             swim("3", "c", "2027-02-06", 2000, dq=True)]
+    rows = league.race_results(people, swims, "2027-02-06")[0]["events"][0]["rows"]
+    assert [(r["name"], r["place"], r["points"]) for r in rows] == [("B", 1, 5), ("A", 2, 3), ("C", None, 0)]
+
+
+def test_heats_put_fastest_in_the_last_heat_and_middle_lane():
+    people = [swimmer(str(i), f"S{i}") for i in range(8)]
+    swims = [swim(f"w{i}", str(i), "2027-02-06", 2000 + i * 100) for i in range(7)]  # S7 has no time
+    heats = league.heat_sheet(people, swims, lanes=6)[0]["events"][0]["heats"]
+    assert len(heats) == 2
+    last = {r["lane"]: r["name"] for r in heats[-1]}
+    assert last[3] == "S0" and last[4] == "S1"            # fastest two in the middle
+    assert {r["name"] for r in heats[0]} == {"S6", "S7"}  # slowest heat goes first

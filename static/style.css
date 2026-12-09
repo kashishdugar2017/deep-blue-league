@@ -119,3 +119,7 @@ a.signup:hover { opacity:.9; }
 .cal li { border:2px solid var(--pale); border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; gap:10px; }
 .cal li.soon { border-color:var(--gold); background:#fff9e0; font-weight:800; }
 .cal li.done { color:#7a8a99; }
+h3 { margin:16px 0 6px; color:var(--blue); font-size:1rem; }
+table.heat th { text-align:left; }
+form.close .answer { grid-column:1/-1; font-weight:700; color:var(--navy); margin:4px 0 0; }
+@media print { .noprint, .admin { display:none !important; } .bar { display:none; } h2 { break-before:auto; } table { break-inside:avoid; } }
