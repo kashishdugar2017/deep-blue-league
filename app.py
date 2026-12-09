@@ -135,8 +135,10 @@ def create_app(store=None):
     def records():
         swims = db().swims()
         season = current_season(swims)
-        return render_template("records.html",
-                               groups=league.records_page(db().swimmers(), swims, season),
+        groups = league.records_page(db().swimmers(), swims, season)
+        for_check = {g["key"]: [{"event": r["event"], "hundredths": r["hundredths"], "name": r["name"]}
+                                for r in g["rows"]] for g in groups}
+        return render_template("records.html", groups=groups, for_check=for_check,
                                started=season >= league.RECORDS_START)
 
     # ---------- signing up ----------
@@ -194,6 +196,28 @@ def create_app(store=None):
         name_of_group, icon, _ages, _events = league.GROUPS[group_key]
         return render_template("joined.html", name=name, parent=parent,
                                group=name_of_group, icon=icon)
+
+    @app.get("/results")
+    def results_list():
+        days = sorted({s["race_day"] for s in db().swims()}, reverse=True)
+        return render_template("results_list.html",
+                               days=[datetime.date.fromisoformat(d) for d in days])
+
+    @app.get("/results/<race_day>")
+    def results(race_day):
+        try:
+            day = datetime.date.fromisoformat(race_day)
+        except ValueError:
+            abort(404)
+        groups = league.race_results(db().swimmers(), db().swims(), day.isoformat())
+        if not groups:
+            abort(404)
+        return render_template("results.html", day=day, groups=groups)
+
+    @app.get("/heats")
+    def heats():
+        return render_template("heats.html", day=next_race_day(), lanes=league.LANES,
+                               groups=league.heat_sheet(db().swimmers(), db().swims()))
 
     @app.get("/about")
     def about():

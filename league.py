@@ -182,6 +182,7 @@ def records_page(swimmers, swims, season):
             rows.append({
                 "event": event,
                 "time": format_time(swim["time"]) if swim else None,
+                "hundredths": swim["time"] if swim else None,
                 "name": holder["name"] if holder else None,
                 "race_day": swim["race_day"] if swim else None,
                 "new": bool(swim) and swim["id"] in broken and season_of(swim["race_day"]) == season,
@@ -316,3 +317,68 @@ def swimmer_of_the_day(swimmers, swims):
                         "event": swim["event"], "time": format_time(swim["time"]),
                         "percent": percent, "race_day": latest}
     return best
+
+
+LANES = 6                        # until the pool is confirmed
+LANE_ORDER = [3, 4, 2, 5, 1, 6]  # fastest swimmer of a heat first
+
+
+def race_results(swimmers, swims, race_day):
+    """One race day's results: for each group, each event in order, places and times."""
+    by_id = {s["id"]: s for s in swimmers}
+    pb_ids = find_pbs(swims)
+    _records, record_ids = find_records(swimmers, swims)
+    today = [s for s in swims if s["race_day"] == race_day and s["swimmer"] in by_id]
+    groups = []
+    for key, (name, icon, ages, events) in GROUPS.items():
+        event_rows = []
+        for event in events:
+            swims_here = [s for s in today if s["event"] == event and swim_group(s, by_id) == key]
+            if not swims_here:
+                continue
+            place_of = places({s["id"]: s["time"] for s in swims_here if not s["dq"]})
+            rows = sorted(swims_here, key=lambda s: (s["dq"], s["time"]))
+            event_rows.append({"event": event, "rows": [{
+                "place": None if s["dq"] else place_of[s["id"]],
+                "name": by_id[s["swimmer"]]["name"],
+                "time": format_time(s["time"]),
+                "dq": s["dq"],
+                "pb": s["id"] in pb_ids,
+                "record": s["id"] in record_ids,
+                "points": 0 if s["dq"] else PLACE_POINTS.get(place_of[s["id"]], 0),
+            } for s in rows]})
+        if event_rows:
+            groups.append({"key": key, "name": name, "icon": icon, "events": event_rows})
+    return groups
+
+
+def heat_sheet(swimmers, swims, lanes=LANES):
+    """Heats and lanes for every group and event, seeded by each swimmer's best time.
+
+    Swimmers with no time yet are seeded slowest. The fastest swimmers race in
+    the last heat, and the fastest in a heat gets a middle lane.
+    """
+    order = LANE_ORDER[:lanes] if lanes <= len(LANE_ORDER) else list(range(1, lanes + 1))
+    groups = []
+    for key, (name, icon, ages, events) in GROUPS.items():
+        members = sorted((s for s in swimmers if s["group"] == key), key=lambda s: s["name"].lower())
+        if not members:
+            continue
+        event_heats = []
+        for event in events:
+            seeded = []
+            for swimmer in members:
+                times = [s["time"] for s in swims if s["swimmer"] == swimmer["id"]
+                         and s["event"] == event and not s["dq"]]
+                seeded.append((min(times) if times else None, swimmer["name"]))
+            seeded.sort(key=lambda t: (t[0] is None, t[0] or 0, t[1].lower()))  # fastest first
+            heats = []
+            for start in range(0, len(seeded), lanes):
+                chunk = seeded[start:start + lanes]
+                heats.append(sorted(({"lane": order[i], "name": n,
+                                      "seed": format_time(t) if t is not None else "No time"}
+                                     for i, (t, n) in enumerate(chunk)), key=lambda r: r["lane"]))
+            heats.reverse()  # slowest heat swims first
+            event_heats.append({"event": event, "heats": heats})
+        groups.append({"key": key, "name": name, "icon": icon, "events": event_heats})
+    return groups

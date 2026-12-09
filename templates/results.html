@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Results {{ day.isoformat() }} · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('results_list') }}">← All results</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">⏱️</div><div>
+<h1>RESULTS</h1>
+<div class="sub">{{ day.strftime('%A %-d %B %Y') }}</div>
+</div></div>
+<p class="note">🔔 = new PB · 🛎️ = new league record · DQ = disqualified</p>
+{% for group in groups %}
+<h2>{{ group.icon }} {{ group.name }}</h2>
+{% for ev in group.events %}
+<h3>{{ ev.event }}</h3>
+<div class="scroll"><table>
+<tr><th class="n">Place</th><th>Swimmer</th><th class="n">Time</th><th class="n">Points</th></tr>
+{% for r in ev.rows %}
+<tr><td class="n">{% if r.dq %}DQ{% else %}{{ r.place }}{% endif %}</td>
+<td>{{ r.name }}{% if r.pb %} 🔔{% endif %}{% if r.record %} 🛎️{% endif %}</td>
+<td class="n">{{ r.time }}</td><td class="n">{{ r.points }}</td></tr>
+{% endfor %}
+</table></div>
+{% endfor %}
+{% endfor %}
+<p class="note">Points here are for places only. PB and record points are added on each group's leaderboard.</p>
+{% endblock %}

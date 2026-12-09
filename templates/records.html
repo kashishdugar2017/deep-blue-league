@@ -14,6 +14,42 @@
 <p class="note">Records start in Season 2 (April–May 2027). Season 1's fastest times become the first records. From Season 2, beat one and you earn 3 more points, the record bell 🛎️ and a record certificate.</p>
 {% endif %}
 
+<form class="box close" id="close" onsubmit="return howClose()">
+<h2 style="margin-top:0">🎯 How close am I?</h2>
+<label>Group <select id="c-group" onchange="fillEvents()">{% for g in groups %}<option value="{{ g.key }}">{{ g.icon }} {{ g.name }}</option>{% endfor %}</select></label>
+<label>Event <select id="c-event"></select></label>
+<label>Your time <input id="c-time" placeholder="e.g. 32.50 or 1:05.20" required></label>
+<button>Check</button>
+<p id="c-answer" class="answer" aria-live="polite"></p>
+</form>
+<script>
+const RECORDS = {{ for_check|tojson }};
+function fillEvents() {
+  const g = document.getElementById("c-group").value, sel = document.getElementById("c-event");
+  sel.innerHTML = "";
+  for (const r of RECORDS[g]) { const o = document.createElement("option"); o.value = o.textContent = r.event; sel.appendChild(o); }
+}
+function parse(text) {
+  const m = text.trim().match(/^(?:(\d+):)?(\d{1,2})(?:\.(\d{1,2}))?$/);
+  if (!m) return null;
+  return (parseInt(m[1] || "0") * 60 + parseInt(m[2])) * 100 + parseInt((m[3] || "0").padEnd(2, "0"));
+}
+function show(h) { const s = Math.floor(h / 100), m = Math.floor(s / 60), r = (s % 60) + "." + String(h % 100).padStart(2, "0");
+  return m ? m + ":" + r.padStart(5, "0") : r; }
+function howClose() {
+  const g = document.getElementById("c-group").value, e = document.getElementById("c-event").value;
+  const mine = parse(document.getElementById("c-time").value), out = document.getElementById("c-answer");
+  const rec = RECORDS[g].find(r => r.event === e);
+  if (mine === null) out.textContent = "Times look like 32.50 or 1:05.20.";
+  else if (rec.hundredths === null) out.textContent = "Nobody has set this record yet. You could be the first!";
+  else if (mine < rec.hundredths) out.textContent = "🛎️ That beats the record (" + show(rec.hundredths) + " by " + rec.name + ")! Ring the bell!";
+  else if (mine === rec.hundredths) out.textContent = "That equals the record (" + show(rec.hundredths) + " by " + rec.name + "). Just a little faster to break it!";
+  else out.textContent = "You are " + show(mine - rec.hundredths) + " seconds away from the record (" + show(rec.hundredths) + " by " + rec.name + "). Keep going!";
+  return false;
+}
+fillEvents();
+</script>
+
 {% for group in groups %}
 <h2>{{ group.icon }} {{ group.name }} <small>({{ group.ages }})</small></h2>
 <div class="scroll"><table>

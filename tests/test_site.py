@@ -368,3 +368,30 @@ def test_swimmer_of_the_day_and_pb_bell(client):
     home = client.get("/").get_data(as_text=True)
     assert "SWIMMER OF THE DAY" in home and "6.7% faster" in home
     assert 'class="ring"' in client.get("/group/dolphins").get_data(as_text=True)
+
+
+def test_results_heats_and_how_close_pages(client):
+    assert "No races yet" in client.get("/results").get_data(as_text=True)
+    assert "No swimmers yet" in client.get("/heats").get_data(as_text=True)
+    sign_in(client)
+    client.post("/admin/swimmer", data={"token": token(client), "name": "Splash", "group": "dolphins"})
+    splash = re.search(r'/admin/swimmer/(\w+)/edit', client.get("/admin").get_data(as_text=True)).group(1)
+    client.post("/admin/swim", data={"token": token(client), "race_day": "2027-02-06", "swimmer": splash,
+                                     "event": "25 m free", "time": "30.00", "dq": "no"})
+    assert 'href="/results/2027-02-06"' in client.get("/results").get_data(as_text=True)
+    day = client.get("/results/2027-02-06").get_data(as_text=True)
+    assert "Splash" in day and "30.00" in day
+    assert client.get("/results/2027-02-13").status_code == 404
+    heats = client.get("/heats").get_data(as_text=True)
+    assert "Heat 1 of 1" in heats and "Lane 3" in heats
+    records = client.get("/records").get_data(as_text=True)
+    assert "How close am I?" in records and '"hundredths": 3000' in records
+
+
+def test_names_cannot_break_the_records_script(client):
+    sign_in(client)
+    client.post("/admin/swimmer", data={"token": token(client), "name": "</script>x", "group": "dolphins"})
+    sid = re.search(r'/admin/swimmer/(\w+)/edit', client.get("/admin").get_data(as_text=True)).group(1)
+    client.post("/admin/swim", data={"token": token(client), "race_day": "2027-02-06", "swimmer": sid,
+                                     "event": "25 m free", "time": "30.00", "dq": "no"})
+    assert "</script>x" not in client.get("/records").get_data(as_text=True)
