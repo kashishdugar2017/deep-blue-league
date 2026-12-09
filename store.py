@@ -83,8 +83,25 @@ class LocalStore:
         self._save(data)
 
 
+    # Helpers on race day and survey answers: simple lists by name.
+    def items(self, name):
+        return self._load().get(name, [])
+
+    def add_item(self, name, item):
+        data = self._load()
+        item = dict(item, id=uuid.uuid4().hex)
+        data.setdefault(name, []).append(item)
+        self._save(data)
+        return item
+
+    def delete_item(self, name, item_id):
+        data = self._load()
+        data[name] = [i for i in data.get(name, []) if i["id"] != item_id]
+        self._save(data)
+
+
 class FirestoreStore:
-    """Keeps swimmers, swims and sign-ups in three Firestore collections."""
+    """Keeps swimmers, swims, sign-ups, helpers and survey answers in Firestore collections."""
 
     def __init__(self):
         from google.cloud import firestore  # only needed on Google Cloud
@@ -132,6 +149,17 @@ class FirestoreStore:
 
     def delete_signup(self, signup_id):
         self.db.collection("signups").document(signup_id).delete()
+
+    def items(self, name):
+        return self._all(name)
+
+    def add_item(self, name, item):
+        ref = self.db.collection(name).document()
+        ref.set(item)
+        return dict(item, id=ref.id)
+
+    def delete_item(self, name, item_id):
+        self.db.collection(name).document(item_id).delete()
 
 
 def make_store():

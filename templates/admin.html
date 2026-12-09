@@ -27,6 +27,31 @@
 </table></div>
 {% endif %}
 
+{% if helpers %}
+<h2>Helpers on race day ({{ helpers|length }})</h2>
+<div class="scroll"><table>
+<tr><th>Race day</th><th>Job</th><th>Name</th><th>Phone</th><th></th></tr>
+{% for h in helpers %}
+<tr><td>{{ h.race_day }}</td><td>{{ jobs[h.job][0] if h.job in jobs else h.job }}</td><td>{{ h.name }}</td>
+<td><a href="tel:{{ h.phone|replace(' ', '') }}">{{ h.phone }}</a></td>
+<td><form method="post" action="{{ url_for('remove_item', kind='helpers', item_id=h.id) }}" onsubmit="return confirm('Remove this helper?')"><input type="hidden" name="token" value="{{ token }}"><button class="small">Remove</button></form></td></tr>
+{% endfor %}
+</table></div>
+{% endif %}
+
+{% if summary %}
+<h2>Survey ({{ summary.count }} answers)</h2>
+<p>Average: <b>{{ '%.1f' % summary.average }} out of 5</b> · Next season: {% for k, word in again_names.items() %}{{ word }} {{ summary.again[k] }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+<div class="scroll"><table class="wrap-cells">
+<tr><th>Face</th><th>Best part</th><th>Change</th><th>Who</th><th></th></tr>
+{% for a in answers %}
+<tr><td>{{ faces[a.rating|string] }}</td><td>{{ a.best }}</td><td>{{ a.change }}</td>
+<td>{% if a.group in GROUPS %}{{ GROUPS[a.group][1] }}{% elif a.group == 'helper' %}🙋{% endif %}</td>
+<td><form method="post" action="{{ url_for('remove_item', kind='surveys', item_id=a.id) }}" onsubmit="return confirm('Remove this answer?')"><input type="hidden" name="token" value="{{ token }}"><button class="small">Remove</button></form></td></tr>
+{% endfor %}
+</table></div>
+{% endif %}
+
 <form class="box" method="post" action="{{ url_for('add_swim') }}">
 <h2>Add a swim</h2>
 <input type="hidden" name="token" value="{{ token }}">
