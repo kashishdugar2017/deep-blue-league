@@ -15,6 +15,7 @@ from flask import Flask, abort, redirect, render_template, request, session, url
 
 import league
 import payments
+import upi
 from store import make_store
 
 SEASON_ONE_START = datetime.date(2027, 2, 6)
@@ -204,14 +205,19 @@ def create_app(store=None):
         signup = db().add_signup({"name": name, "age": age, "group": group_key, "parent": parent,
                                   "phone": phone, "sent": datetime.date.today().isoformat()})
         name_of_group, icon, _ages, _events = league.GROUPS[group_key]
-        if not payments.switched_on():
+        def pay_later():
+            """No Razorpay: show the UPI QR if there is one, or say we'll call."""
+            link = upi.pay_link(name) if upi.upi_id() else None
             return render_template("joined.html", name=name, parent=parent,
-                                   group=name_of_group, icon=icon, paid=False)
+                                   group=name_of_group, icon=icon, paid=False, upi_link=link,
+                                   upi_qr=upi.qr_svg(link) if link else None)
+
+        if not payments.switched_on():
+            return pay_later()
         try:
             order_id = payments.create_order(signup["id"], {"signup": signup["id"], "swimmer": name})
         except Exception:
-            return render_template("joined.html", name=name, parent=parent,
-                                   group=name_of_group, icon=icon, paid=False)
+            return pay_later()
         db().update_signup(signup["id"], {"order": order_id})
         return render_template("pay.html", name=name, parent=parent, phone=phone,
                                group=name_of_group, icon=icon, order_id=order_id,

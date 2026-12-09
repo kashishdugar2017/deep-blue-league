@@ -53,3 +53,14 @@ Online payment at sign-up is switched off until these three values are set on th
 Webhook URL: `https://deepblueleague.org/razorpay/webhook`, events `order.paid` and `payment.captured`.
 
 Use Razorpay's **Test mode** keys first. Without the keys, sign-ups work as before and Admin presses "Paid: add".
+
+## UPI QR on the thank-you page
+
+After signing up, families see a UPI QR with ₹2,000 and the swimmer's name filled in. It only appears when these are set on the Cloud Run service (never in the code):
+
+| Name | What |
+|---|---|
+| `DBL_UPI_ID` | The UPI ID that receives the money, like `name@okbank` |
+| `DBL_UPI_NAME` | The name shown in the payer's app (optional; default "Deep Blue League") |
+
+The site can't see payments, so whoever owns the UPI ID checks for each ₹2,000 (the note says "DBL" and the swimmer's name), then Admin presses "Paid: add".

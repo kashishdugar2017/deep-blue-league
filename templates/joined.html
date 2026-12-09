@@ -14,7 +14,15 @@
 <h1>THANK YOU!</h1>
 <div class="sub">{{ name }} will swim with the {{ group }}</div>
 </div></div>
+{% if upi_qr %}
+<h2>Pay ₹2,000 by UPI</h2>
+<p>Scan with GPay, PhonePe, Paytm or any UPI app. ₹2,000 and {{ name }}'s name are already filled in.</p>
+<div class="upi-qr">{{ upi_qr|safe }}</div>
+<p><a class="signup" href="{{ upi_link }}">📱 Pay with a UPI app on this phone</a></p>
+<p>Once we see the payment, {{ name }} is in the league and gets a waterproof Surge sticker. Paying for 3 or more swimmers? Call <a href="tel:+916282937143">+91 62829 37143</a> first for the family discount.</p>
+{% else %}
 <p>We will call {{ parent }} soon to take the ₹2,000 fee. Once it is paid, {{ name }} is in the league and gets a waterproof Surge sticker.</p>
+{% endif %}
 {% endif %}
 <p><a href="{{ url_for('packing') }}">See what to bring on race day →</a></p>
 {% endblock %}

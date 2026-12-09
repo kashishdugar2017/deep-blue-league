@@ -513,3 +513,32 @@ def test_the_razorpay_webhook_lets_the_swimmer_in_if_the_page_was_closed(client,
     sign_in(client)
     admin = client.get("/admin").get_data(as_text=True)
     assert 'value="Splash"' in admin and "Sign-ups waiting" not in admin
+
+def test_no_upi_id_means_no_qr(client, monkeypatch):
+    monkeypatch.delenv("DBL_UPI_ID", raising=False)
+    page = join_form(client).get_data(as_text=True)
+    assert "We will call Asha" in page and "upi://" not in page
+
+
+def test_upi_qr_with_2000_filled_in(client, monkeypatch):
+    monkeypatch.setenv("DBL_UPI_ID", "league@okbank")
+    page = join_form(client).get_data(as_text=True)
+    assert "Pay ₹2,000 by UPI" in page and "<svg" in page
+    assert "upi://pay?pa=league%40okbank" in page and "am=2000.00" in page and "tn=DBL%20Splash" in page
+
+
+def test_razorpay_wins_over_the_upi_qr_when_both_are_set(client, monkeypatch):
+    razorpay_on(monkeypatch)
+    monkeypatch.setenv("DBL_UPI_ID", "league@okbank")
+    page = join_form(client).get_data(as_text=True)
+    assert "Pay ₹2,000" in page and "checkout.razorpay.com" in page and "upi://" not in page
+
+
+def test_upi_qr_is_the_backup_when_razorpay_fails(client, monkeypatch):
+    import payments
+    razorpay_on(monkeypatch)
+    monkeypatch.setenv("DBL_UPI_ID", "league@okbank")
+    def broken(receipt, notes):
+        raise OSError("Razorpay down")
+    monkeypatch.setattr(payments, "create_order", broken)
+    assert "Pay ₹2,000 by UPI" in join_form(client).get_data(as_text=True)
