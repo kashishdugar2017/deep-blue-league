@@ -139,3 +139,4 @@ form.survey textarea { font:inherit; padding:8px; border:2px solid var(--pale); 
 .brand { display:flex; align-items:center; gap:12px; }
 .brand .surge { width:clamp(70px,16vw,120px); height:auto; flex:none; }
 .surge-small { width:56px; height:auto; flex:none; }
+.chants { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:6px; }
