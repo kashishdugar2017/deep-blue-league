@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Survey · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">📝</div><div>
+<h1>SEASON SURVEY</h1>
+<div class="sub">Tell us what to keep and what to change</div>
+</div></div>
+{% if done %}
+<p class="ok">Thank you! Every answer helps make the next season better. 🌊</p>
+<p><a href="{{ url_for('home') }}">← Back home</a></p>
+{% else %}
+<p class="note">No names needed. Swimmers, parents and helpers can all answer.</p>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form class="box join survey" method="post" action="{{ url_for('send_survey') }}">
+<input type="hidden" name="token" value="{{ token }}">
+<label class="robots">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+<fieldset class="faces"><legend>How was the league?</legend>
+{% for value, face in faces.items() %}<label><input type="radio" name="rating" value="{{ value }}" required><span>{{ face }}</span></label>{% endfor %}
+</fieldset>
+<label>Who are you? <select name="group"><option value="">Rather not say</option>
+{% for key, (name, icon, ages, events) in GROUPS.items() %}<option value="{{ key }}">{{ icon }} {{ name }} (a swimmer or parent)</option>{% endfor %}
+<option value="helper">🙋 A helper</option></select></label>
+<label class="wide">What was the best part? <textarea name="best" maxlength="300" rows="3"></textarea></label>
+<label class="wide">What should we change? <textarea name="change" maxlength="300" rows="3"></textarea></label>
+<fieldset class="again"><legend>Will you swim or help next season?</legend>
+{% for value, word in again.items() %}<label><input type="radio" name="again" value="{{ value }}" required> {{ word }}</label>{% endfor %}
+</fieldset>
+<button>Send</button>
+</form>
+{% endif %}
+{% endblock %}

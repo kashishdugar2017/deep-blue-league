@@ -23,6 +23,14 @@ MAX_SIGNUPS_PER_HOUR = 5     # from one visitor, to stop spam
 MAX_WAITING_SIGNUPS = 300
 CERTIFICATE_TITLES = {"pb": "PERSONAL BEST", "record": "LEAGUE RECORD",
                       "improved": "MOST IMPROVED", "most-pbs": "MOST PBs BROKEN"}
+HELPER_JOBS = {  # key: (job, how many are needed each race day)
+    "starter": ("Starter", 1),
+    "lane-timer": ("Lane timer", league.LANES),
+    "clerk": ("Clerk of course", 1),
+    "bell": ("PB bell ringer (a swimmer)", 1),
+}
+MAX_SENDS_PER_HOUR = 5       # helper offers and survey answers, from one visitor
+MAX_STORED = 500             # helper offers or survey answers kept at once
 AGES = list(range(7, 18))    # 7 to 17, then "18 or older"
 
 # The quiz in front of the password. It is a doormat, not a lock: this repo
@@ -197,6 +205,105 @@ def create_app(store=None):
         return render_template("joined.html", name=name, parent=parent,
                                group=name_of_group, icon=icon)
 
+    # ---------- helping and the survey ----------
+
+    send_times = {}  # (form, visitor address) -> times of recent sends
+
+    def form_token():
+        if "form_token" not in session:
+            session["form_token"] = secrets.token_hex(16)
+        return session["form_token"]
+
+    def form_ok(kind):
+        """Checks the token and the spam limits. Returns None if fine, or why not."""
+        if not hmac.compare_digest(request.form.get("token", ""), session.get("form_token", "")):
+            abort(400)
+        if request.form.get("website"):
+            return "robot"
+        key = (kind, visitor())
+        send_times[key] = [t for t in send_times.get(key, []) if time.time() - t < 3600]
+        if len(send_times[key]) >= MAX_SENDS_PER_HOUR or len(db().items(kind)) >= MAX_STORED:
+            return "Too many just now. Please try again later."
+        return None
+
+    def sent(kind):
+        send_times[(kind, visitor())].append(time.time())
+
+    def upcoming_race_days():
+        today = datetime.date.today()
+        return [d for d in race_days_to_pick() if d >= today]
+
+    def help_page(error=None, form=None, thanks=None, status=200):
+        race = next_race_day()
+        offers = [h for h in db().items("helpers") if h["race_day"] == race.isoformat()]
+        filled = {key: (job, need, sum(1 for h in offers if h["job"] == key))
+                  for key, (job, need) in HELPER_JOBS.items()}
+        return render_template("help.html", jobs=HELPER_JOBS, filled=filled, race=race,
+                               days=upcoming_race_days(), token=form_token(), error=error,
+                               form=form or {}, thanks=thanks), status
+
+    @app.get("/help")
+    def helping():
+        return help_page()
+
+    @app.post("/help")
+    def send_help():
+        problem = form_ok("helpers")
+        form = request.form
+        if problem == "robot":
+            return redirect(url_for("home"))
+        if problem:
+            return help_page(problem, form, status=429)
+        name = " ".join(form.get("name", "").split())[:30]
+        phone = form.get("phone", "").strip()[:20]
+        digits = "".join(c for c in phone if c.isdigit())
+        job = form.get("job", "")
+        race_day = form.get("race_day", "")
+        if not name:
+            return help_page("Please write your first name.", form)
+        if not 10 <= len(digits) <= 13 or any(c not in "+0123456789 -" for c in phone):
+            return help_page("Please check the phone number.", form)
+        if job not in HELPER_JOBS:
+            return help_page("Please pick a job.", form)
+        if race_day not in {d.isoformat() for d in upcoming_race_days()}:
+            return help_page("Please pick a race day.", form)
+        sent("helpers")
+        db().add_item("helpers", {"name": name, "phone": phone, "job": job, "race_day": race_day,
+                                  "sent": datetime.date.today().isoformat()})
+        day = datetime.date.fromisoformat(race_day).strftime("%A %-d %B")
+        return help_page(thanks=f"Thank you, {name}! You are down as {HELPER_JOBS[job][0].split(' (')[0].lower()} on {day}.")
+
+    SURVEY_FACES = {"1": "😞", "2": "🙁", "3": "😐", "4": "🙂", "5": "🤩"}
+    SURVEY_AGAIN = {"yes": "Yes", "maybe": "Maybe", "no": "No"}
+
+    @app.get("/survey")
+    def survey():
+        return render_template("survey.html", faces=SURVEY_FACES, again=SURVEY_AGAIN,
+                               token=form_token(), error=None, done=False)
+
+    @app.post("/survey")
+    def send_survey():
+        problem = form_ok("surveys")
+        form = request.form
+        if problem == "robot":
+            return redirect(url_for("home"))
+        def page(error=None, done=False, status=200):
+            return render_template("survey.html", faces=SURVEY_FACES, again=SURVEY_AGAIN,
+                                   token=form_token(), error=error, done=done), status
+        if problem:
+            return page(problem, status=429)
+        if form.get("rating") not in SURVEY_FACES or form.get("again") not in SURVEY_AGAIN:
+            return page("Please pick a face and answer the last question.")
+        group = form.get("group", "")
+        sent("surveys")
+        db().add_item("surveys", {
+            "rating": int(form["rating"]), "again": form["again"],
+            "group": group if group in league.GROUPS or group == "helper" else "",
+            "best": " ".join(form.get("best", "").split())[:300],
+            "change": " ".join(form.get("change", "").split())[:300],
+            "sent": datetime.date.today().isoformat()})
+        return page(done=True)
+
     @app.get("/results")
     def results_list():
         days = sorted({s["race_day"] for s in db().swims()}, reverse=True)
@@ -313,7 +420,16 @@ def create_app(store=None):
             swim["shown"] = league.format_time(swim["time"])
             swim["name"] = names.get(swim["swimmer"], {}).get("name", "?")
         signups = sorted(db().signups(), key=lambda s: (s["sent"], s["id"]))
+        helpers = sorted(db().items("helpers"), key=lambda h: (h["race_day"], h["job"], h["name"]))
+        answers = sorted(db().items("surveys"), key=lambda a: (a["sent"], a["id"]), reverse=True)
+        summary = None
+        if answers:
+            summary = {"count": len(answers),
+                       "average": sum(a["rating"] for a in answers) / len(answers),
+                       "again": {k: sum(1 for a in answers if a["again"] == k) for k in SURVEY_AGAIN}}
         return render_template("admin.html", swimmers=swimmers, recent=recent, signups=signups,
+                               helpers=helpers, jobs=HELPER_JOBS, answers=answers[:50], summary=summary,
+                               faces=SURVEY_FACES, again_names=SURVEY_AGAIN,
                                race_days=race_days_to_pick(), today=next_race_day().isoformat(), token=session["token"],
                                message=request.args.get("message"), error=request.args.get("error"))
 
@@ -376,6 +492,16 @@ def create_app(store=None):
         day = datetime.date.fromisoformat(cert["race_day"]) if cert.get("race_day") else None
         return render_template("certificate.html", cert=cert, title=CERTIFICATE_TITLES[kind],
                                group=name, icon=icon, day=day, season=league.season_name(season))
+
+    @app.post("/admin/<kind>/<item_id>/remove")
+    def remove_item(kind, item_id):
+        if not signed_in():
+            return redirect(url_for("login"))
+        check_token()
+        if kind not in ("helpers", "surveys"):
+            abort(404)
+        db().delete_item(kind, item_id)
+        return back(message="Removed.")
 
     @app.post("/admin/swim")
     def add_swim():

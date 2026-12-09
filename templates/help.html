@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Help on race day · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('home') }}">← Home</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><div class="i">🙋</div><div>
+<h1>HELP ON RACE DAY</h1>
+<div class="sub">Pick a job for a race day</div>
+</div></div>
+
+<h2>Jobs for {{ race.strftime('%A %-d %B') }}</h2>
+<div class="scroll"><table class="wrap-cells">
+<tr><th>Job</th><th class="n">Filled</th></tr>
+{% for key, (job, need, got) in filled.items() %}
+<tr><td>{{ job }}</td><td class="n">{% if got >= need %}✓ {{ got }} of {{ need }}{% else %}{{ got }} of {{ need }}{% endif %}</td></tr>
+{% endfor %}
+</table></div>
+
+{% if thanks %}<p class="ok">{{ thanks }}</p>{% endif %}
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form class="box join" method="post" action="{{ url_for('send_help') }}">
+<input type="hidden" name="token" value="{{ token }}">
+<label class="robots">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+<label>Your first name <input name="name" maxlength="30" value="{{ form.name }}" required></label>
+<label>Your phone number <input name="phone" type="tel" maxlength="20" value="{{ form.phone }}" placeholder="+91 98765 43210" required></label>
+<label>Job <select name="job" required><option value="">Pick a job</option>
+{% for key, (job, need) in jobs.items() %}<option value="{{ key }}"{% if form.job == key %} selected{% endif %}>{{ job }}</option>{% endfor %}
+</select></label>
+<label>Race day <select name="race_day" required>
+{% for d in days %}<option value="{{ d.isoformat() }}"{% if form.race_day == d.isoformat() %} selected{% endif %}>{{ d.strftime('%a %-d %b %Y') }}</option>{% endfor %}
+</select></label>
+<button>I'll help</button>
+</form>
+<p class="note">The head timer is the league organiser, and the lifeguard only watches the water. Only the people running the league can see your phone number.</p>
+{% endblock %}

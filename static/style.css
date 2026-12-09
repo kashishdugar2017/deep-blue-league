@@ -123,3 +123,16 @@ h3 { margin:16px 0 6px; color:var(--blue); font-size:1rem; }
 table.heat th { text-align:left; }
 form.close .answer { grid-column:1/-1; font-weight:700; color:var(--navy); margin:4px 0 0; }
 @media print { .noprint, .admin { display:none !important; } .bar { display:none; } h2 { break-before:auto; } table { break-inside:avoid; } }
+.ok { background:#e6f6ea; border:2px solid #4caf6a; border-radius:10px; padding:10px 14px; font-weight:700; }
+form.survey fieldset, form.survey .wide { grid-column:1/-1; }
+form.survey fieldset { border:0; padding:0; margin:0; }
+form.survey legend { font-weight:700; margin-bottom:6px; }
+.faces { display:flex; gap:6px; }
+.faces label { cursor:pointer; }
+.faces label { position:relative; }
+.faces input { position:absolute; opacity:0; width:1px; height:1px; left:0; top:0; }
+.faces span { font-size:2.2rem; display:block; padding:4px 8px; border:2px solid transparent; border-radius:12px; }
+.faces input:checked + span { border-color:var(--blue); background:var(--pale); }
+.faces input:focus-visible + span { outline:3px solid var(--sky); }
+.again label { display:inline-flex; gap:6px; margin-right:18px; align-items:center; }
+form.survey textarea { font:inherit; padding:8px; border:2px solid var(--pale); border-radius:8px; width:100%; box-sizing:border-box; }

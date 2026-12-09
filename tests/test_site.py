@@ -395,3 +395,48 @@ def test_names_cannot_break_the_records_script(client):
     client.post("/admin/swim", data={"token": token(client), "race_day": "2027-02-06", "swimmer": sid,
                                      "event": "25 m free", "time": "30.00", "dq": "no"})
     assert "</script>x" not in client.get("/records").get_data(as_text=True)
+
+
+def form_post(client, url, **data):
+    client.get(url)
+    with client.session_transaction() as session:
+        data["token"] = session["form_token"]
+    return client.post(url, data=data)
+
+
+def test_parents_can_pick_a_race_day_job(client):
+    page = client.get("/help").get_data(as_text=True)
+    assert "Starter" in page and "0 of 6" in page
+    reply = form_post(client, "/help", name="Asha", phone="+91 98765 43210", job="starter",
+                      race_day="2027-02-06").get_data(as_text=True)
+    assert "Thank you, Asha! You are down as starter on Saturday 6 February" in reply
+    assert "✓ 1 of 1" in reply
+    assert "check the phone" in form_post(client, "/help", name="Asha", phone="1", job="starter",
+                                          race_day="2027-02-06").get_data(as_text=True)
+    assert "pick a race day" in form_post(client, "/help", name="Asha", phone="+91 98765 43210",
+                                          job="starter", race_day="2027-02-13").get_data(as_text=True)
+    sign_in(client)
+    admin = client.get("/admin").get_data(as_text=True)
+    assert "Helpers on race day (1)" in admin and "Asha" in admin
+    helper_id = re.search(r'/admin/helpers/(\w+)/remove', admin).group(1)
+    client.post(f"/admin/helpers/{helper_id}/remove", data={"token": token(client)})
+    assert "Helpers on race day" not in client.get("/admin").get_data(as_text=True)
+
+
+def test_the_survey_is_anonymous_and_shows_in_admin(client):
+    assert "How was the league?" in client.get("/survey").get_data(as_text=True)
+    assert "Thank you!" in form_post(client, "/survey", rating="5", again="yes", group="fish",
+                                     best="The PB bell", change="").get_data(as_text=True)
+    form_post(client, "/survey", rating="4", again="maybe")
+    assert "Please pick a face" in form_post(client, "/survey", again="yes").get_data(as_text=True)
+    sign_in(client)
+    admin = client.get("/admin").get_data(as_text=True)
+    assert "Survey (2 answers)" in admin and "4.5 out of 5" in admin and "The PB bell" in admin
+
+
+def test_helper_and_survey_spam_guards(client):
+    for _ in range(5):
+        form_post(client, "/survey", rating="3", again="no")
+    assert form_post(client, "/survey", rating="3", again="no").status_code == 429
+    assert form_post(client, "/help", website="x", name="Bot").status_code == 302
+    assert client.post("/survey", data={"rating": "5"}).status_code == 400   # no token
