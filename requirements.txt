@@ -1,3 +1,4 @@
 Flask>=3.0,<4
 gunicorn>=22
 google-cloud-firestore>=2.16
+qrcode>=7.4

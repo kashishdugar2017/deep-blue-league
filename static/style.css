@@ -140,3 +140,4 @@ form.survey textarea { font:inherit; padding:8px; border:2px solid var(--pale); 
 .brand .surge { width:clamp(70px,16vw,120px); height:auto; flex:none; }
 .surge-small { width:56px; height:auto; flex:none; }
 .chants { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:6px; }
+.upi-qr { width:min(240px,70vw); margin:8px auto 14px; background:#fff; padding:8px; border:2px solid var(--pale); border-radius:12px; } .upi-qr svg { width:100%; height:auto; display:block; }

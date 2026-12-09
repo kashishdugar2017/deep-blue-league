@@ -13,6 +13,7 @@ import time
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 
 import league
+import upi
 from store import make_store
 
 SEASON_ONE_START = datetime.date(2027, 2, 6)
@@ -202,8 +203,10 @@ def create_app(store=None):
         db().add_signup({"name": name, "age": age, "group": group_key, "parent": parent,
                          "phone": phone, "sent": datetime.date.today().isoformat()})
         name_of_group, icon, _ages, _events = league.GROUPS[group_key]
+        link = upi.pay_link(name) if upi.upi_id() else None
         return render_template("joined.html", name=name, parent=parent,
-                               group=name_of_group, icon=icon)
+                               group=name_of_group, icon=icon, upi_link=link,
+                               upi_qr=upi.qr_svg(link) if link else None)
 
     # ---------- helping and the survey ----------
 
