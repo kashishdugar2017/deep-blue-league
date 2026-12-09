@@ -158,3 +158,13 @@ def test_records_stay_in_the_group_they_were_swum_in():
     records, _ = league.find_records(people, [old])
     assert ("dolphins", "25 m free") in records
     assert ("sharks", "25 m free") not in records
+
+
+def test_swimmer_of_the_day_has_the_biggest_pb_in_percent():
+    people = [swimmer("a", "Splash"), swimmer("b", "Wave")]
+    swims = [swim("1", "a", "2027-02-06", 3000), swim("2", "b", "2027-02-06", 2500),
+             swim("3", "a", "2027-02-20", 2850),        # 5% faster
+             swim("4", "b", "2027-02-20", 2300)]        # 8% faster
+    star = league.swimmer_of_the_day(people, swims)
+    assert star["name"] == "Wave" and round(star["percent"]) == 8
+    assert league.swimmer_of_the_day(people, swims[:2]) is None   # first swims are not PBs

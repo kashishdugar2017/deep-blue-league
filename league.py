@@ -293,3 +293,26 @@ def certificates(swimmers, swims, season):
             found.append({"kind": "most-pbs", "key": group, "name": row["name"], "group": group,
                           "value": "%d PB%s" % (row["pbs_broken"], "" if row["pbs_broken"] == 1 else "s")})
     return found
+
+
+def swimmer_of_the_day(swimmers, swims):
+    """The biggest PB, in percent, on the latest race day. None if nobody beat a PB."""
+    by_id = {s["id"]: s for s in swimmers}
+    clean = [s for s in swims if not s["dq"] and s["swimmer"] in by_id]
+    if not clean:
+        return None
+    latest = max(s["race_day"] for s in clean)
+    best = None
+    for swim in clean:
+        if swim["race_day"] != latest:
+            continue
+        before = [s["time"] for s in clean if s["swimmer"] == swim["swimmer"]
+                  and s["event"] == swim["event"] and s["race_day"] < latest]
+        if before and swim["time"] < min(before):
+            percent = (min(before) - swim["time"]) / min(before) * 100
+            if best is None or percent > best["percent"]:
+                swimmer = by_id[swim["swimmer"]]
+                best = {"name": swimmer["name"], "group": swim_group(swim, by_id),
+                        "event": swim["event"], "time": format_time(swim["time"]),
+                        "percent": percent, "race_day": latest}
+    return best

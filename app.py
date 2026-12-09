@@ -80,11 +80,42 @@ def create_app(store=None):
 
     # ---------- public pages ----------
 
+    def race_days_between(first, last):
+        days, day = [], SEASON_ONE_START
+        while day <= last:
+            if day >= first:
+                days.append(day)
+            day += datetime.timedelta(days=league.RACE_EVERY_DAYS)
+        return days
+
     @app.get("/")
     def home():
+        today = datetime.date.today()
         race = next_race_day()
-        return render_template("home.html", next_race=race,
+        swimmers = db().swimmers()
+        star = league.swimmer_of_the_day(swimmers, db().swims())
+        taken = {key: sum(1 for s in swimmers if s["group"] == key) for key in league.GROUPS}
+        return render_template("home.html", next_race=race, days_to_go=(race - today).days,
+                               taken=taken, max_per_group=MAX_PER_GROUP,
+                               star=star, star_day=datetime.date.fromisoformat(star["race_day"]) if star else None,
                                league_season_one=league.season_of(race.isoformat()) == "2027-02")
+
+    @app.get("/calendar")
+    def calendar():
+        today = datetime.date.today()
+        race = next_race_day()
+        days = race_days_between(SEASON_ONE_START, race + datetime.timedelta(days=200))
+        seasons = []
+        for day in days:
+            season = league.season_of(day.isoformat())
+            if season < league.season_of(race.isoformat()):
+                continue
+            if not seasons or seasons[-1]["season"] != season:
+                if len(seasons) == 2:
+                    break
+                seasons.append({"season": season, "name": league.season_name(season), "days": []})
+            seasons[-1]["days"].append({"day": day, "done": day < today, "next": day == race})
+        return render_template("calendar.html", seasons=seasons)
 
     @app.get("/group/<group>")
     def group(group):

@@ -7,7 +7,7 @@
 <a class="signup" href="{{ url_for('join') }}">✍️ Sign up for Season 1</a>
 <nav class="tabs">
 {% for key, (name, icon, ages, events) in GROUPS.items() %}
-<a class="tab" href="{{ url_for('group', group=key) }}">{{ ages }}<span class="i">{{ icon }}</span>{{ name }}</a>
+<a class="tab" href="{{ url_for('group', group=key) }}">{{ ages }}<span class="i">{{ icon }}</span>{{ name }}<span class="meter{% if taken[key] >= max_per_group %} full{% endif %}">{% if taken[key] >= max_per_group %}Full{% else %}{{ taken[key] }} of {{ max_per_group }} places{% endif %}</span></a>
 {% endfor %}
 </nav>
 <nav class="tabs more">
@@ -16,11 +16,20 @@
 <a class="tab extra" href="{{ url_for('rules') }}"><span class="i">📋</span>Rules / Roles</a>
 <a class="tab extra" href="{{ url_for('fun') }}"><span class="i">🔔</span>Fun</a>
 <a class="tab extra" href="{{ url_for('records') }}"><span class="i">🏆</span>Records</a>
+<a class="tab extra" href="{{ url_for('calendar') }}"><span class="i">📅</span>Calendar</a>
 </nav>
 <div class="next">
 <div class="g">GET READY: <span>NEXT RACE ON {{ next_race.strftime('%-d %b').upper() }}</span></div>
+<div class="count">{% if days_to_go == 0 %}🏁 RACE DAY TODAY!{% elif days_to_go == 1 %}⏳ 1 DAY TO GO{% else %}⏳ {{ days_to_go }} DAYS TO GO{% endif %}</div>
 {% if league_season_one %}<div class="s">Season 1 is the PB-setting month</div>{% endif %}
 </div>
+{% if star %}
+<div class="star">
+<div class="t">⭐ SWIMMER OF THE DAY · {{ star_day.strftime('%-d %B') }}</div>
+<div class="who">{{ star.name }} <small>{{ GROUPS[star.group][1] }} {{ GROUPS[star.group][0] }}</small></div>
+<div>{{ star.event }} in {{ star.time }}: a PB, {{ '%.1f' % star.percent }}% faster</div>
+</div>
+{% endif %}
 <div class="facts">
 <div>1 season = two months</div>
 <div>Call us: <a href="tel:+916282937143">+91 62829 37143</a></div>

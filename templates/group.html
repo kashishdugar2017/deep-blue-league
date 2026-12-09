@@ -34,11 +34,11 @@
 <tr><th>Swimmer</th>{% for event in events %}<th class="n">{{ event }}</th>{% endfor %}</tr>
 {% for row in page.leaderboard %}
 <tr><td>{{ row.name }}</td>
-{% for event in events %}<td class="n">{% if event in row.pbs %}{% if row.pbs[event].new %}<span class="new">{{ row.pbs[event].time }}</span>{% else %}{{ row.pbs[event].time }}{% endif %}{% else %}—{% endif %}</td>{% endfor %}
+{% for event in events %}<td class="n">{% if event in row.pbs %}{% if row.pbs[event].new %}<span class="new"><span class="ring" aria-hidden="true">🔔</span> {{ row.pbs[event].time }}</span>{% else %}{{ row.pbs[event].time }}{% endif %}{% else %}—{% endif %}</td>{% endfor %}
 </tr>
 {% endfor %}
 </table></div>
-<p class="note"><span class="new">yellow</span> = new PB this season · — = not swum yet</p>
+<p class="note"><span class="new">🔔 yellow</span> = new PB this season · — = not swum yet</p>
 
 <h2>🖨️ Certificates</h2>
 {% if certs %}

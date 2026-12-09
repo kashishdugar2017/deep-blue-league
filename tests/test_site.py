@@ -340,3 +340,31 @@ def test_race_date_is_only_league_race_days(client):
                                              "time": "23.41", "dq": "no", "token": token(client)},
                         follow_redirects=True).get_data(as_text=True)
     assert "Pick one of the league" in reply
+
+
+def test_home_has_countdown_meter_and_calendar(client):
+    home = client.get("/").get_data(as_text=True)
+    assert "DAYS TO GO" in home or "RACE DAY TODAY" in home
+    assert "0 of 12 places" in home and 'href="/calendar"' in home
+    calendar = client.get("/calendar").get_data(as_text=True)
+    assert "Saturday 6 February 2027" in calendar and "Saturday 20 March 2027" in calendar
+    assert "April–May 2027" in calendar
+
+
+def test_full_group_says_full_on_the_home_page(client):
+    sign_in(client)
+    for n in range(12):
+        client.post("/admin/swimmer", data={"token": token(client), "name": f"S{n}", "group": "fish"})
+    assert "Full</span>" in client.get("/").get_data(as_text=True)
+
+
+def test_swimmer_of_the_day_and_pb_bell(client):
+    sign_in(client)
+    client.post("/admin/swimmer", data={"token": token(client), "name": "Splash", "group": "dolphins"})
+    splash = re.search(r'/admin/swimmer/(\w+)/edit', client.get("/admin").get_data(as_text=True)).group(1)
+    for day, time in (("2027-02-06", "30.00"), ("2027-02-20", "28.00")):
+        client.post("/admin/swim", data={"token": token(client), "race_day": day, "swimmer": splash,
+                                         "event": "25 m free", "time": time, "dq": "no"})
+    home = client.get("/").get_data(as_text=True)
+    assert "SWIMMER OF THE DAY" in home and "6.7% faster" in home
+    assert 'class="ring"' in client.get("/group/dolphins").get_data(as_text=True)
