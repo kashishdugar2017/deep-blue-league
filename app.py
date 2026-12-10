@@ -197,14 +197,15 @@ def create_app(store=None):
             return join_page("Please pick the swimmer's age. The league starts at 7.", form)
         if not 10 <= len(digits) <= 13 or any(c not in "+0123456789 -" for c in phone):
             return join_page("Please check the phone number.", form)
-        if form.get("double") != "yes" or form.get("fee") != "yes":
-            return join_page("Please tick both boxes at the bottom.", form)
+        if form.get("double") != "yes" or form.get("fee") != "yes" or form.get("safety") != "yes":
+            return join_page("Please tick the first three boxes at the bottom.", form)
         if sum(1 for s in db().swimmers() if s["group"] == group_key) >= MAX_PER_GROUP:
             return join_page(f"Sorry, the {league.GROUPS[group_key][0]} are full this season. Call us to go on the waiting list.", form)
 
         signup_times[visitor()].append(time.time())
         signup = db().add_signup({"name": name, "age": age, "group": group_key, "parent": parent,
-                                  "phone": phone, "sent": datetime.date.today().isoformat()})
+                                  "phone": phone, "sent": datetime.date.today().isoformat(),
+                                  "safety_agreed": True, "photos": form.get("photos") == "yes"})
         name_of_group, icon, _ages, _events = league.GROUPS[group_key]
         def pay_later():
             """No Razorpay: show the UPI QR if there is one, or say we'll call."""
@@ -236,6 +237,7 @@ def create_app(store=None):
         if any(s["group"] == signup["group"] and s["name"].lower() == name.lower() for s in db().swimmers()):
             name = f"{name} {signup['parent'][:1].upper()}."   # two of the same name in a group
         db().add_swimmer({"name": name, "group": signup["group"], "order": order_id,
+                          "photos": signup.get("photos", False),
                           "joined": datetime.date.today().isoformat()})
         db().delete_signup(signup["id"])
         return signup
@@ -531,6 +533,7 @@ def create_app(store=None):
         if not name or same:
             return back(error=f"There is already a {name} in that group. Change the name to a nickname first.")
         db().add_swimmer({"name": name, "group": signup["group"],
+                          "photos": signup.get("photos", False),
                           "joined": datetime.date.today().isoformat()})
         db().delete_signup(signup_id)
         return back(message=f"{name} has paid and is in the league.")
