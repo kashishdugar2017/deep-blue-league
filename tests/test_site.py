@@ -542,3 +542,17 @@ def test_upi_qr_is_the_backup_when_razorpay_fails(client, monkeypatch):
         raise OSError("Razorpay down")
     monkeypatch.setattr(payments, "create_order", broken)
     assert "Pay ₹2,000 by UPI" in join_form(client).get_data(as_text=True)
+
+
+def test_you_are_in_shows_the_name_even_if_the_webhook_came_first(client, monkeypatch):
+    import json
+    razorpay_on(monkeypatch)
+    assert "pay the ₹2,000 season fee online" in client.get("/join").get_data(as_text=True)
+    join_form(client)
+    body = json.dumps({"event": "order.paid", "payload": {"payment": {"entity": {"order_id": "order_ABC"}}}}).encode()
+    client.post("/razorpay/webhook", data=body, headers={"X-Razorpay-Signature": sign("hook-secret", body)})
+    with client.session_transaction() as session:
+        sent = session["join_token"]
+    page = client.post("/join/paid", data={"token": sent, "razorpay_order_id": "order_ABC", "razorpay_payment_id": "pay_1",
+                                           "razorpay_signature": sign("test-secret", "order_ABC|pay_1")}).get_data(as_text=True)
+    assert "Splash will swim with the Dolphins" in page

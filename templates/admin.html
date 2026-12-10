@@ -79,16 +79,6 @@
 <button>Save swim</button>
 </form>
 
-<form class="box" method="post" action="{{ url_for('add_swimmer') }}">
-<h2>Add a swimmer</h2>
-<input type="hidden" name="token" value="{{ token }}">
-<label>First name or nickname <input name="name" maxlength="30" required></label>
-<label>Age group <select name="group" required>
-{% for key, (name, icon, ages, events) in GROUPS.items() %}<option value="{{ key }}">{{ icon }} {{ name }} ({{ ages }})</option>{% endfor %}
-</select></label>
-<button>Add swimmer</button>
-</form>
-
 <h2>Swimmers</h2>
 <p class="note">Change a name or move a swimmer to a new age group, then press Save. Move age groups between seasons, not in the middle of one.</p>
 <div class="scroll"><table>
@@ -119,4 +109,15 @@
 {% endfor %}
 </table></div>
 <p class="note">Nobody types places or points. The site works them out from the times.</p>
+
+<form class="box" method="post" action="{{ url_for('add_swimmer') }}">
+<h2>Add a swimmer by hand</h2>
+<p class="note">Only for families who pay by cash or by phone (family discounts, Gems). Everyone else joins through Sign up.</p>
+<input type="hidden" name="token" value="{{ token }}">
+<label>First name or nickname <input name="name" maxlength="30" required></label>
+<label>Age group <select name="group" required>
+{% for key, (name, icon, ages, events) in GROUPS.items() %}<option value="{{ key }}">{{ icon }} {{ name }} ({{ ages }})</option>{% endfor %}
+</select></label>
+<button>Add swimmer</button>
+</form>
 {% endblock %}

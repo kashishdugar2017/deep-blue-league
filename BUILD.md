@@ -50,7 +50,7 @@ Online payment at sign-up is switched off until these three values are set on th
 | `RAZORPAY_KEY_SECRET` | Razorpay dashboard → API Keys (shown once) |
 | `RAZORPAY_WEBHOOK_SECRET` | The secret you type when adding the webhook |
 
-Webhook URL: `https://deepblueleague.org/razorpay/webhook`, events `order.paid` and `payment.captured`.
+Webhook URL: `https://deep-blue-league-917811303105.asia-south1.run.app/razorpay/webhook` (the run.app address, not deepblueleague.org: Cloudflare in front of the short name stopped Razorpay's webhook), events `order.paid` and `payment.captured`.
 
 Use Razorpay's **Test mode** keys first. Without the keys, sign-ups work as before and Admin presses "Paid: add".
 
