@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing cards · {{ day.isoformat() }}</title>
+<style>
+@page { size: A4 portrait; margin: 8mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #0b3a66; background: #eef4fa; }
+.bar { text-align: center; padding: 12px; }
+.bar button { font: inherit; font-size: 1.05rem; padding: 10px 22px; background: #0b3a66; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+.bar p { margin: 8px 0 0; }
+.sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; width: 194mm; margin: 0 auto 10mm; }
+.card { background: #fff; border: 0.6mm solid #0b3a66; border-radius: 3mm; padding: 3mm 4mm; height: 66mm;
+        display: flex; flex-direction: column; gap: 1.6mm; break-inside: avoid; page-break-inside: avoid; }
+.top { display: flex; justify-content: space-between; font-size: 8pt; font-weight: 800; letter-spacing: .08em; color: #1f78c1; }
+.what { font-size: 11pt; font-weight: 800; }
+.where { display: flex; gap: 4mm; font-size: 10pt; }
+.where b { font-size: 13pt; }
+.name { font-size: 15pt; font-weight: 900; border-bottom: 0.4mm solid #0b3a66; padding-bottom: 1mm; }
+.seed { font-size: 8pt; color: #4b6a88; }
+.row { display: flex; align-items: center; gap: 3mm; font-size: 10pt; }
+.time { flex: 1; height: 10mm; border: 0.5mm solid #0b3a66; border-radius: 1.5mm; display: flex; align-items: center;
+        justify-content: center; font-size: 14pt; letter-spacing: 1mm; color: #9fb6cc; }
+.box { width: 5mm; height: 5mm; border: 0.5mm solid #0b3a66; display: inline-block; vertical-align: middle; }
+.sign { flex: 1; border-bottom: 0.4mm dotted #0b3a66; height: 6mm; }
+.empty { text-align: center; padding: 40px; }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; } }
+</style></head>
+<body>
+<div class="bar">
+<button onclick="window.print()">🖨️ Print timing cards</button>
+<p>{{ cards|length }} cards for {{ day.strftime('%A %-d %B %Y') }}, 8 to a page. Cut along the lines; give each lane timer the cards for their lane.</p>
+</div>
+{% if cards %}
+<div class="sheet">
+{% for c in cards %}
+<div class="card">
+<div class="top"><span>DEEP BLUE LEAGUE · TIMING CARD</span><span>{{ day.strftime('%-d %b %Y') }}</span></div>
+<div class="what">{{ c.icon }} {{ c.group }} · {{ c.event }}</div>
+<div class="where"><span>Heat <b>{{ c.heat }}</b> of {{ c.heats }}</span><span>Lane <b>{{ c.lane }}</b></span></div>
+<div class="name">{{ c.name }}</div>
+<div class="seed">Best time so far: {{ c.seed }}</div>
+<div class="row">Time <span class="time">__ : __ . __</span></div>
+<div class="row"><span class="box"></span> DQ &nbsp; Why: <span class="sign"></span></div>
+<div class="row">Timer <span class="sign"></span></div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<p class="empty">No swimmers yet. Timing cards appear here once swimmers join.</p>
+{% endif %}
+</body></html>

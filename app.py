@@ -394,6 +394,19 @@ def create_app(store=None):
         return render_template("heats.html", day=next_race_day(), lanes=league.LANES,
                                groups=league.heat_sheet(db().swimmers(), db().swims()))
 
+    @app.get("/heats/cards")
+    def timing_cards():
+        groups = league.heat_sheet(db().swimmers(), db().swims())
+        cards = []
+        for group in groups:
+            for ev in group["events"]:
+                for number, heat in enumerate(ev["heats"], start=1):
+                    for row in heat:
+                        cards.append({"icon": group["icon"], "group": group["name"], "event": ev["event"],
+                                      "heat": number, "heats": len(ev["heats"]),
+                                      "lane": row["lane"], "name": row["name"], "seed": row["seed"]})
+        return render_template("timing_cards.html", cards=cards, day=next_race_day())
+
     @app.get("/about")
     def about():
         finder = [{"youngest": youngest, "name": league.GROUPS[key][0], "icon": league.GROUPS[key][1],

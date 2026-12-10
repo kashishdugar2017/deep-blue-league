@@ -8,7 +8,7 @@
 <div class="sub">Next race day: {{ day.strftime('%A %-d %B %Y') }}</div>
 </div></div>
 <p class="note">Who swims in which heat and lane. Swimmers are sorted by their best time; the fastest heat swims last. {{ lanes }} lanes for now, until the pool is confirmed.</p>
-<p class="noprint"><button onclick="window.print()">🖨️ Print</button></p>
+<p class="noprint"><button onclick="window.print()">🖨️ Print</button> <a class="signup" style="display:inline-block;padding:8px 16px;margin:0 0 0 8px" href="{{ url_for('timing_cards') }}" target="_blank">🃏 Timing cards</a></p>
 {% if groups %}
 {% for group in groups %}
 <h2>{{ group.icon }} {{ group.name }}</h2>
