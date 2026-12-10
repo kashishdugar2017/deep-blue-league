@@ -580,3 +580,21 @@ def test_lane_sheets_one_page_per_lane(client):
     assert page.count('class="sheet"') == 2                  # lanes 3 and 4 are used
     assert "Lane 3" in page and "Lane 4" in page and page.count('class="name"') == 2 * 5
     assert 'href="/heats/lanes"' in client.get("/heats").get_data(as_text=True)
+
+
+def test_fun_page_has_while_you_wait_games(client):
+    page = client.get("/fun").get_data(as_text=True)
+    assert "While you wait" in page and "Clap for the bell" in page and "Guess the winner" in page
+
+
+def test_splash_game_is_linked_from_fun(client):
+    assert 'href="/fun/splash"' in client.get("/fun").get_data(as_text=True)
+    page = client.get("/fun/splash").get_data(as_text=True)
+    assert "SURGE&#39;S 25 m SPLASH" in page or "SURGE'S 25 m SPLASH" in page
+    assert "SPLASH!" in page and "NEW PB" in page
+
+
+def test_cheerers_packing_list(client):
+    page = client.get("/packing-list").get_data(as_text=True)
+    assert "Cheerers&#39; packing list" in page or "Cheerers' packing list" in page
+    assert "A snack" in page and "A small toy" in page

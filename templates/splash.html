@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Surge's 25 m Splash · Deep Blue League{% endblock %}
+{% block body %}
+<div class="top"><a href="{{ url_for('fun') }}">← Fun</a><span>DEEP BLUE LEAGUE</span></div>
+<div class="bar"></div>
+<div class="head"><img class="surge-small" src="{{ url_for('static', filename='surge.svg') }}" alt=""><div>
+<h1>SURGE'S 25 m SPLASH</h1>
+<div class="sub">Tap as fast as you can. Beat your best!</div>
+</div></div>
+
+<div class="game">
+<div class="lane" aria-hidden="true">
+<div class="flags"></div>
+<img id="surge" class="swimmer" src="{{ url_for('static', filename='surge.svg') }}" alt="">
+<div class="wall"></div>
+</div>
+<div class="readout"><span>Distance <b id="dist">0</b> m</span><span>Time <b id="time">0.00</b></span><span>Best <b id="best">none yet</b></span></div>
+<p id="msg" class="msg" aria-live="polite">Press <b>Start</b>, then tap the big button (or the space bar) as fast as you can!</p>
+<div class="controls">
+<button id="start" type="button" class="go">Start</button>
+<button id="tap" type="button" class="tapbtn" disabled>🌊 SPLASH!</button>
+</div>
+</div>
+
+<script>
+(function () {
+  var TAPS = 50;            // 50 taps = 25 m
+  var taps = 0, t0 = 0, timer = null, running = false, best = null;
+  var surge = document.getElementById("surge"), dist = document.getElementById("dist"),
+      time = document.getElementById("time"), bestEl = document.getElementById("best"),
+      msg = document.getElementById("msg"), start = document.getElementById("start"),
+      tap = document.getElementById("tap");
+  function show(h) { return (h / 100).toFixed(2); }
+  try { var saved = localStorage.getItem("dbl-splash-best"); if (saved) best = parseInt(saved, 10); } catch (e) {}
+  if (best) bestEl.textContent = show(best);
+  function draw() {
+    dist.textContent = Math.floor(taps / 2);
+    surge.style.left = "calc(" + (taps / TAPS * 100) + "% - " + (taps / TAPS * 64) + "px)";
+  }
+  function countdown(n) {
+    if (n === 0) { msg.textContent = "GO!"; running = true; taps = 0; t0 = performance.now(); tap.disabled = false; tap.focus();
+      timer = setInterval(function () { time.textContent = show(Math.round((performance.now() - t0) / 10)); }, 50); return; }
+    msg.textContent = n === 3 ? "Take your marks…" : String(n);
+    setTimeout(function () { countdown(n - 1); }, 700);
+  }
+  start.onclick = function () { taps = 0; draw(); time.textContent = "0.00"; start.disabled = true; tap.disabled = true; countdown(3); };
+  function splash() {
+    if (!running) return;
+    taps += 1; draw();
+    if (taps >= TAPS) {
+      running = false; clearInterval(timer); tap.disabled = true; start.disabled = false; start.textContent = "Again";
+      var h = Math.round((performance.now() - t0) / 10); time.textContent = show(h);
+      if (best === null || h < best) {
+        msg.innerHTML = best === null ? "🔔 Your first time: <b>" + show(h) + "</b>! Now try to beat it." : "🔔 NEW PB! <b>" + show(h) + "</b>. Ring the bell!";
+        best = h; bestEl.textContent = show(h);
+        try { localStorage.setItem("dbl-splash-best", String(h)); } catch (e) {}
+      } else {
+        msg.innerHTML = "You swam <b>" + show(h) + "</b>. Your best is " + show(best) + ". Every speed is welcome. Go again!";
+      }
+    }
+  }
+  tap.addEventListener("click", splash);
+  tap.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); splash(); } });
+})();
+</script>
+{% endblock %}

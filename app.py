@@ -409,6 +409,10 @@ def create_app(store=None):
                                                    "heats": len(ev["heats"]), "name": row["name"]})
         return render_template("lane_sheets.html", lanes=lanes, day=next_race_day())
 
+    @app.get("/fun/splash")
+    def splash_game():
+        return render_template("splash.html")
+
     @app.get("/about")
     def about():
         finder = [{"youngest": youngest, "name": league.GROUPS[key][0], "icon": league.GROUPS[key][1],
