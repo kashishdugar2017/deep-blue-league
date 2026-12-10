@@ -7,7 +7,7 @@
 <h1>SIGN UP</h1>
 <div class="sub">Join the league for Season 1, from {{ first_race.strftime('%-d %B %Y') }}</div>
 </div></div>
-<p class="note">Sign up by Wednesday 27 January 2027. After you send this, we will call you to take the fee of ₹2,000 for the season. Your place is saved once it is paid.</p>
+<p class="note">Sign up by Wednesday 27 January 2027. {% if pay_online %}After you send this, you pay the ₹2,000 season fee online, and your place is saved straight away.{% else %}After you send this, we will call you to take the fee of ₹2,000 for the season. Your place is saved once it is paid.{% endif %}</p>
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
 <form class="box join" method="post" action="{{ url_for('send_join') }}">
 <input type="hidden" name="token" value="{{ token }}">

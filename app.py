@@ -163,6 +163,7 @@ def create_app(store=None):
 
     def join_page(error=None, form=None, status=200):
         return render_template("join.html", ages=AGES, token=join_token(), error=error,
+                               pay_online=payments.switched_on(),
                                form=form or {}, first_race=SEASON_ONE_START), status
 
     @app.get("/join")
@@ -247,12 +248,13 @@ def create_app(store=None):
         if not payments.payment_is_real(order_id, request.form.get("razorpay_payment_id", ""),
                                         request.form.get("razorpay_signature", "")):
             abort(400)
-        signup = let_in(order_id)
-        if signup in (None, "already"):
+        let_in(order_id)
+        swimmer = next((s for s in db().swimmers() if s.get("order") == order_id), None)
+        if swimmer is None or swimmer["group"] not in league.GROUPS:
             return render_template("joined.html", paid=True, name=None)
-        name_of_group, icon, _ages, _events = league.GROUPS[signup["group"]]
-        return render_template("joined.html", name=signup["name"], parent=signup["parent"],
-                               group=name_of_group, icon=icon, paid=True)
+        name_of_group, icon, _ages, _events = league.GROUPS[swimmer["group"]]
+        return render_template("joined.html", name=swimmer["name"], group=name_of_group,
+                               icon=icon, paid=True)
 
     @app.post("/razorpay/webhook")
     def razorpay_webhook():
