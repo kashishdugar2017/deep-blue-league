@@ -394,18 +394,20 @@ def create_app(store=None):
         return render_template("heats.html", day=next_race_day(), lanes=league.LANES,
                                groups=league.heat_sheet(db().swimmers(), db().swims()))
 
-    @app.get("/heats/cards")
-    def timing_cards():
+    @app.get("/heats/lanes")
+    def lane_sheets():
+        """One sheet per lane: every race in that lane, in race order."""
         groups = league.heat_sheet(db().swimmers(), db().swims())
-        cards = []
+        order = league.LANE_ORDER[:league.LANES]
+        lanes = {lane: [] for lane in sorted(order)}
         for group in groups:
             for ev in group["events"]:
                 for number, heat in enumerate(ev["heats"], start=1):
                     for row in heat:
-                        cards.append({"icon": group["icon"], "group": group["name"], "event": ev["event"],
-                                      "heat": number, "heats": len(ev["heats"]),
-                                      "lane": row["lane"], "name": row["name"], "seed": row["seed"]})
-        return render_template("timing_cards.html", cards=cards, day=next_race_day())
+                        lanes[row["lane"]].append({"icon": group["icon"], "group": group["name"],
+                                                   "event": ev["event"], "heat": number,
+                                                   "heats": len(ev["heats"]), "name": row["name"]})
+        return render_template("lane_sheets.html", lanes=lanes, day=next_race_day())
 
     @app.get("/about")
     def about():

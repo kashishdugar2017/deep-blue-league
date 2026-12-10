@@ -571,12 +571,12 @@ def test_photo_permission_is_kept_and_shown_in_admin(client):
     assert "📷" in swimmers and "🚫" in swimmers
 
 
-def test_timing_cards_one_per_swimmer_and_event(client):
-    assert "No swimmers yet" in client.get("/heats/cards").get_data(as_text=True)
+def test_lane_sheets_one_page_per_lane(client):
+    assert "No swimmers yet" in client.get("/heats/lanes").get_data(as_text=True)
     sign_in(client)
     for name in ("Splash", "Wave"):
         client.post("/admin/swimmer", data={"token": token(client), "name": name, "group": "fish"})
-    page = client.get("/heats/cards").get_data(as_text=True)
-    assert page.count('class="card"') == 2 * 5        # 2 Fish x 5 Fish events
-    assert "Splash" in page and "Lane <b>3</b>" in page and "window.print()" in page
-    assert 'href="/heats/cards"' in client.get("/heats").get_data(as_text=True)
+    page = client.get("/heats/lanes").get_data(as_text=True)
+    assert page.count('class="sheet"') == 2                  # lanes 3 and 4 are used
+    assert "Lane 3" in page and "Lane 4" in page and page.count('class="name"') == 2 * 5
+    assert 'href="/heats/lanes"' in client.get("/heats").get_data(as_text=True)
