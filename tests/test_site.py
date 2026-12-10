@@ -569,3 +569,14 @@ def test_photo_permission_is_kept_and_shown_in_admin(client):
         client.post(f"/admin/signup/{signup_id}/add", data={"token": token(client)})
     swimmers = client.get("/admin").get_data(as_text=True).split("<h2>Swimmers</h2>")[1]
     assert "📷" in swimmers and "🚫" in swimmers
+
+
+def test_lane_sheets_one_page_per_lane(client):
+    assert "No swimmers yet" in client.get("/heats/lanes").get_data(as_text=True)
+    sign_in(client)
+    for name in ("Splash", "Wave"):
+        client.post("/admin/swimmer", data={"token": token(client), "name": name, "group": "fish"})
+    page = client.get("/heats/lanes").get_data(as_text=True)
+    assert page.count('class="sheet"') == 2                  # lanes 3 and 4 are used
+    assert "Lane 3" in page and "Lane 4" in page and page.count('class="name"') == 2 * 5
+    assert 'href="/heats/lanes"' in client.get("/heats").get_data(as_text=True)

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane sheets · {{ day.isoformat() }}</title>
+<style>
+@page { size: A4 portrait; margin: 10mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #0b3a66; background: #eef4fa; }
+.bar { text-align: center; padding: 12px; }
+.bar button { font: inherit; font-size: 1.05rem; padding: 10px 22px; background: #0b3a66; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+.bar p { margin: 8px 0 0; }
+.sheet { background: #fff; width: 190mm; margin: 0 auto 10mm; padding: 8mm; break-after: page; }
+.sheet:last-child { break-after: auto; }
+.head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.8mm solid #0b3a66; padding-bottom: 2mm; }
+.head h1 { margin: 0; font-size: 26pt; }
+.head span { font-size: 9pt; font-weight: 800; letter-spacing: .08em; color: #1f78c1; text-align: right; }
+.who { display: flex; gap: 10mm; font-size: 10pt; margin: 3mm 0; }
+.who span { flex: 1; border-bottom: 0.3mm dotted #0b3a66; padding-bottom: 1mm; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+th { text-align: left; font-size: 8pt; letter-spacing: .05em; color: #1f78c1; border-bottom: 0.4mm solid #0b3a66; padding: 1.5mm; }
+td { border-bottom: 0.3mm solid #b9cde0; padding: 1.5mm; height: 9mm; }
+tr { break-inside: avoid; }
+td.name { font-weight: 800; }
+td.time { width: 34mm; color: #9fb6cc; letter-spacing: .6mm; text-align: center; }
+td.dq { width: 10mm; text-align: center; }
+.box { width: 4.5mm; height: 4.5mm; border: 0.4mm solid #0b3a66; display: inline-block; }
+.empty { text-align: center; padding: 40px; }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; width: auto; padding: 0; } }
+</style></head>
+<body>
+<div class="bar">
+<button onclick="window.print()">🖨️ Print lane sheets</button>
+<p>One sheet per lane for {{ day.strftime('%A %-d %B %Y') }}. Give each lane timer their lane's sheet; collect them all at the end.</p>
+</div>
+{% set ns = namespace(any=false) %}
+{% for lane, races in lanes.items() %}{% if races %}{% set ns.any = true %}
+<div class="sheet">
+<div class="head"><h1>Lane {{ lane }}</h1><span>DEEP BLUE LEAGUE · LANE SHEET<br>{{ day.strftime('%A %-d %B %Y') }}</span></div>
+<div class="who"><span>Timer:</span><span>Signature:</span></div>
+<table>
+<tr><th>Group</th><th>Event</th><th>Heat</th><th>Swimmer</th><th>Time</th><th>DQ</th></tr>
+{% for r in races %}
+<tr><td>{{ r.icon }} {{ r.group }}</td><td>{{ r.event }}</td><td>{{ r.heat }}/{{ r.heats }}</td><td class="name">{{ r.name }}</td><td class="time">__ : __ . __</td><td class="dq"><span class="box"></span></td></tr>
+{% endfor %}
+</table>
+</div>
+{% endif %}{% endfor %}
+{% if not ns.any %}<p class="empty">No swimmers yet. Lane sheets appear here once swimmers join.</p>{% endif %}
+</body></html>
