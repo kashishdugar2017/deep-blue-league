@@ -585,3 +585,10 @@ def test_lane_sheets_one_page_per_lane(client):
 def test_fun_page_has_while_you_wait_games(client):
     page = client.get("/fun").get_data(as_text=True)
     assert "While you wait" in page and "Clap for the bell" in page and "Guess the winner" in page
+
+
+def test_splash_game_is_linked_from_fun(client):
+    assert 'href="/fun/splash"' in client.get("/fun").get_data(as_text=True)
+    page = client.get("/fun/splash").get_data(as_text=True)
+    assert "SURGE&#39;S 25 m SPLASH" in page or "SURGE'S 25 m SPLASH" in page
+    assert "SPLASH!" in page and "NEW PB" in page

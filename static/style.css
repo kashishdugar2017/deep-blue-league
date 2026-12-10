@@ -141,3 +141,17 @@ form.survey textarea { font:inherit; padding:8px; border:2px solid var(--pale); 
 .surge-small { width:56px; height:auto; flex:none; }
 .chants { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:6px; }
 .upi-qr { width:min(240px,70vw); margin:8px auto 14px; background:#fff; padding:8px; border:2px solid var(--pale); border-radius:12px; } .upi-qr svg { width:100%; height:auto; display:block; }
+.game { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.lane { position: relative; height: 96px; background: #cfe8f8; border: 3px solid #0b3d6b; border-radius: 14px; overflow: hidden;
+        background-image: repeating-linear-gradient(90deg, transparent 0 46px, rgba(11,61,107,.12) 46px 48px); }
+.lane .wall { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; background: #ffd34d; }
+.lane .swimmer { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 64px; height: auto; transition: left .08s linear; }
+.readout { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 1.05rem; }
+.readout b { font-size: 1.3rem; color: var(--navy); }
+.msg { margin: 0; min-height: 3em; font-size: 1.05rem; }
+.controls { display: flex; gap: 12px; flex-wrap: wrap; }
+.controls .go { font: inherit; font-weight: 800; padding: 14px 24px; border-radius: 12px; border: 3px solid #0b3d6b; background: #fff; color: #0b3d6b; cursor: pointer; }
+.controls .tapbtn { flex: 1; min-width: 200px; font: inherit; font-size: 1.6rem; font-weight: 900; padding: 22px; border-radius: 16px; border: 0;
+        background: #0b3d6b; color: #fff; cursor: pointer; touch-action: manipulation; user-select: none; }
+.controls .tapbtn:disabled { opacity: .45; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .lane .swimmer { transition: none; } }
