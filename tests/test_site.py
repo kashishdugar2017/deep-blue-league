@@ -252,7 +252,7 @@ def join_form(client, **changes):
     with client.session_transaction() as session:
         sent = session["join_token"]
     data = {"token": sent, "name": "Splash", "age": "9", "parent": "Asha",
-            "phone": "+91 98765 43210", "double": "yes", "fee": "yes"}
+            "phone": "+91 98765 43210", "double": "yes", "fee": "yes", "safety": "yes"}
     data.update(changes)
     return client.post("/join", data=data)
 
@@ -274,7 +274,8 @@ def test_signing_up_puts_you_in_the_right_group(client):
 def test_sign_up_checks_its_answers(client):
     assert "starts at 7" in join_form(client, age="6").get_data(as_text=True)
     assert "phone number" in join_form(client, phone="12").get_data(as_text=True)
-    assert "both boxes" in join_form(client, fee="").get_data(as_text=True)
+    assert "first three boxes" in join_form(client, fee="").get_data(as_text=True)
+    assert "first three boxes" in join_form(client, safety="").get_data(as_text=True)
     assert client.post("/join", data={"name": "X"}).status_code == 400   # no token
 
 
@@ -556,3 +557,15 @@ def test_you_are_in_shows_the_name_even_if_the_webhook_came_first(client, monkey
     page = client.post("/join/paid", data={"token": sent, "razorpay_order_id": "order_ABC", "razorpay_payment_id": "pay_1",
                                            "razorpay_signature": sign("test-secret", "order_ABC|pay_1")}).get_data(as_text=True)
     assert "Splash will swim with the Dolphins" in page
+
+
+def test_photo_permission_is_kept_and_shown_in_admin(client):
+    join_form(client, name="Snap", photos="yes")
+    join_form(client, name="Shy")
+    sign_in(client)
+    admin = client.get("/admin").get_data(as_text=True)
+    assert "📷 Yes" in admin and "🚫 No" in admin
+    for signup_id in re.findall(r'/admin/signup/(\w+)/add', admin):
+        client.post(f"/admin/signup/{signup_id}/add", data={"token": token(client)})
+    swimmers = client.get("/admin").get_data(as_text=True).split("<h2>Swimmers</h2>")[1]
+    assert "📷" in swimmers and "🚫" in swimmers

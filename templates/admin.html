@@ -11,7 +11,7 @@
 <h2>Sign-ups waiting ({{ signups|length }})</h2>
 <p class="note">Call the parent. When they have paid, press "Paid: add". You can change the name to a nickname first.</p>
 <div class="scroll"><table>
-<tr><th>Swimmer</th><th>Age</th><th>Group</th><th>Call</th><th>Phone</th><th>Sent</th><th></th><th></th></tr>
+<tr><th>Swimmer</th><th>Age</th><th>Group</th><th>Call</th><th>Phone</th><th>Photos</th><th>Sent</th><th></th><th></th></tr>
 {% for s in signups %}
 <tr>
 <td><input form="add-{{ s.id }}" name="name" value="{{ s.name }}" maxlength="30" required aria-label="Name"></td>
@@ -19,6 +19,7 @@
 <td>{{ GROUPS[s.group][1] }} {{ GROUPS[s.group][0] }}</td>
 <td>{{ s.parent }}</td>
 <td><a href="tel:{{ s.phone|replace(' ', '') }}">{{ s.phone }}</a></td>
+<td>{% if s.photos %}📷 Yes{% else %}🚫 No{% endif %}</td>
 <td>{{ s.sent }}{% if s.order %}<br><small>Started paying online, not finished</small>{% endif %}</td>
 <td><form id="add-{{ s.id }}" method="post" action="{{ url_for('accept_signup', signup_id=s.id) }}"><input type="hidden" name="token" value="{{ token }}"><button class="save">Paid: add</button></form></td>
 <td><form method="post" action="{{ url_for('delete_signup', signup_id=s.id) }}" onsubmit="return confirm('Remove this sign-up?')"><input type="hidden" name="token" value="{{ token }}"><button class="small">Remove</button></form></td>
@@ -82,7 +83,7 @@
 <h2>Swimmers</h2>
 <p class="note">Change a name or move a swimmer to a new age group, then press Save. Move age groups between seasons, not in the middle of one.</p>
 <div class="scroll"><table>
-<tr><th>Swimmer</th><th>Age group</th><th></th><th></th></tr>
+<tr><th>Swimmer</th><th>Age group</th><th>Photos</th><th></th><th></th></tr>
 {% for s in swimmers %}
 <tr>
 <td><input form="edit-{{ s.id }}" name="name" value="{{ s.name }}" maxlength="30" required aria-label="Name"></td>
@@ -90,11 +91,12 @@
 {% if s.old_group %}<option value="" selected>Old group: pick a new one</option>{% endif %}
 {% for key, (name, icon, ages, events) in GROUPS.items() %}<option value="{{ key }}"{% if key == s.group %} selected{% endif %}>{{ icon }} {{ name }} ({{ ages }})</option>{% endfor %}
 </select></td>
+<td>{% if s.photos %}📷{% else %}🚫{% endif %}</td>
 <td><form id="edit-{{ s.id }}" method="post" action="{{ url_for('edit_swimmer', swimmer_id=s.id) }}"><input type="hidden" name="token" value="{{ token }}"><button class="save">Save</button></form></td>
 <td><form method="post" action="{{ url_for('delete_swimmer', swimmer_id=s.id) }}" onsubmit="return confirm('Delete {{ s.name }} and all their swims? This cannot be undone.')"><input type="hidden" name="token" value="{{ token }}"><button class="small">Delete</button></form></td>
 </tr>
 {% else %}
-<tr><td colspan="4">No swimmers yet.</td></tr>
+<tr><td colspan="5">No swimmers yet.</td></tr>
 {% endfor %}
 </table></div>
 
@@ -112,7 +114,7 @@
 
 <form class="box" method="post" action="{{ url_for('add_swimmer') }}">
 <h2>Add a swimmer by hand</h2>
-<p class="note">Only for families who pay by cash or by phone (family discounts, Gems). Everyone else joins through Sign up.</p>
+<p class="note">Only for families who pay by cash or by phone (family discounts, Gems). Everyone else joins through Sign up. Ask these families about safety and photos yourself: swimmers added here are marked 🚫 for photos.</p>
 <input type="hidden" name="token" value="{{ token }}">
 <label>First name or nickname <input name="name" maxlength="30" required></label>
 <label>Age group <select name="group" required>

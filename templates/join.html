@@ -22,6 +22,8 @@
 <label>Their phone number <input name="phone" type="tel" maxlength="20" value="{{ form.phone }}" placeholder="+91 98765 43210" required></label>
 <label class="tickrow"><input type="checkbox" name="double" value="yes" required> The swimmer can swim double the distance of their races without stopping.</label>
 <label class="tickrow"><input type="checkbox" name="fee" value="yes" required> We will pay ₹2,000 for the season.</label>
+<label class="tickrow"><input type="checkbox" name="safety" value="yes" required> I am the swimmer's parent, or the swimmer is 18 or older. The swimmer swims at their own risk and will follow the lifeguard and the people running the league.</label>
+<label class="tickrow"><input type="checkbox" name="photos" value="yes"{% if form.photos == "yes" %} checked{% endif %}> Photos of the swimmer may go on the league website. (You can leave this unticked.)</label>
 <button>Send</button>
 </form>
 <p class="note">For a swimmer under 18, put a parent. A grown-up swimmer can put themselves.</p>
