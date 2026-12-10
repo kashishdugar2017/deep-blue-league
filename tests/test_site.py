@@ -592,3 +592,9 @@ def test_splash_game_is_linked_from_fun(client):
     page = client.get("/fun/splash").get_data(as_text=True)
     assert "SURGE&#39;S 25 m SPLASH" in page or "SURGE'S 25 m SPLASH" in page
     assert "SPLASH!" in page and "NEW PB" in page
+
+
+def test_cheerers_packing_list(client):
+    page = client.get("/packing-list").get_data(as_text=True)
+    assert "Cheerers&#39; packing list" in page or "Cheerers' packing list" in page
+    assert "A snack" in page and "A small toy" in page
