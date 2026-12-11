@@ -167,9 +167,11 @@ def test_guessing_the_quiz_is_limited_too(client):
     assert client.post("/admin/quiz", data=RIGHT_ANSWERS).status_code == 429
 
 
-def test_packing_list_has_ten_things_to_tick(client):
+def test_packing_list_has_eleven_things_to_tick(client):
     page = client.get("/packing-list").get_data(as_text=True)
-    assert page.count('type="checkbox"') == 10
+    assert page.count('type="checkbox"') == 11
+    assert "Spare clothes" in page and "Fresh undies" in page and "salty" in page
+    assert "lunch" not in page.lower() and "Mug cake" not in page
     assert "Untick all" in page
 
 
