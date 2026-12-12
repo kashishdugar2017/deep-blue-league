@@ -186,3 +186,31 @@ def test_heats_put_fastest_in_the_last_heat_and_middle_lane():
     last = {r["lane"]: r["name"] for r in heats[-1]}
     assert last[3] == "S0" and last[4] == "S1"            # fastest two in the middle
     assert {r["name"] for r in heats[0]} == {"S6", "S7"}  # slowest heat goes first
+
+
+def test_small_groups_swim_in_mixed_heats():
+    people = ([dict(swimmer("f1", "F1"), group="fish")]
+              + [dict(swimmer(f"d{i}", f"D{i}"), group="dolphins") for i in range(3)]
+              + [dict(swimmer("s1", "S1"), group="sharks")]
+              + [dict(swimmer(f"w{i}", f"W{i}"), group="whales") for i in range(2)])
+    sheet = {g["key"]: {e["event"]: e for e in g["events"]} for g in league.heat_sheet(people, [])}
+    # One Fish swims the 25 m free with the Dolphins.
+    assert sheet["fish"]["25 m free"]["heats"] == [] and "Dolphins" in sheet["fish"]["25 m free"]["joins"]
+    names = {r["name"] for h in sheet["dolphins"]["25 m free"]["heats"] for r in h}
+    assert names == {"F1", "D0", "D1", "D2"}
+    # One Shark and two Whales: nobody big enough, so they all swim together in the Whales' heats.
+    assert "Whales" in sheet["sharks"]["50 m free"]["joins"]
+    mixed = {(r["icon"], r["name"]) for h in sheet["whales"]["50 m free"]["heats"] for r in h}
+    assert ("🦈", "S1") in mixed and ("🐋", "W0") in mixed
+    # Everyone swims every event exactly once.
+    for event in ("25 m free", "50 m free", "100 m IM", "200 m IM"):
+        seen = [r["name"] for g in sheet.values() if event in g for h in g[event]["heats"] for r in h]
+        assert len(seen) == len(set(seen))
+
+
+def test_two_small_groups_never_wait_for_each_other():
+    people = [dict(swimmer("f1", "F1"), group="fish"), dict(swimmer("d1", "D1"), group="dolphins")]
+    sheet = {g["key"]: {e["event"]: e for e in g["events"]} for g in league.heat_sheet(people, [])}
+    for event in ("25 m free", "50 m free"):
+        names = {r["name"] for g in sheet.values() for h in g[event]["heats"] for r in h}
+        assert names == {"F1", "D1"}

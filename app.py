@@ -404,7 +404,7 @@ def create_app(store=None):
             for ev in group["events"]:
                 for number, heat in enumerate(ev["heats"], start=1):
                     for row in heat:
-                        lanes[row["lane"]].append({"icon": group["icon"], "group": group["name"],
+                        lanes[row["lane"]].append({"icon": row["icon"], "group": row["group"],
                                                    "event": ev["event"], "heat": number,
                                                    "heats": len(ev["heats"]), "name": row["name"]})
         return render_template("lane_sheets.html", lanes=lanes, day=next_race_day())
