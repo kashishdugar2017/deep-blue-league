@@ -352,33 +352,75 @@ def race_results(swimmers, swims, race_day):
     return groups
 
 
+# A group with fewer swimmers than this in an event swims with the next group up.
+MIN_TO_RACE_ALONE = 3
+
+
+def _seed(entries, swims, event):
+    """(best time or None, name, icon, group name) for each (swimmer, group key), fastest first."""
+    seeded = []
+    for swimmer, key in entries:
+        times = [s["time"] for s in swims if s["swimmer"] == swimmer["id"]
+                 and s["event"] == event and not s["dq"]]
+        seeded.append((min(times) if times else None, swimmer["name"], GROUPS[key][1], GROUPS[key][0]))
+    seeded.sort(key=lambda t: (t[0] is None, t[0] or 0, t[1].lower()))
+    return seeded
+
+
 def heat_sheet(swimmers, swims, lanes=LANES):
     """Heats and lanes for every group and event, seeded by each swimmer's best time.
 
     Swimmers with no time yet are seeded slowest. The fastest swimmers race in
-    the last heat, and the fastest in a heat gets a middle lane.
+    the last heat, and the fastest in a heat gets a middle lane. If a group has
+    only one or two swimmers in an event, they swim in mixed heats with the next
+    older group that has that event (or the one before, if there is none), so
+    nobody swims alone. Places and PBs still count in each swimmer's own group.
     """
     order = LANE_ORDER[:lanes] if lanes <= len(LANE_ORDER) else list(range(1, lanes + 1))
+    members = {key: sorted((s for s in swimmers if s["group"] == key), key=lambda s: s["name"].lower())
+               for key in GROUPS}
+    keys = [k for k in GROUPS if members[k]]
+
+    # For each event, decide which group's heats each group swims in. Small groups
+    # join the next older group; one small group left at the end joins the block before.
+    host = {}
+    for event in {e for k in keys for e in GROUPS[k][3]}:
+        blocks, current = [], []
+        for k in (k for k in keys if event in GROUPS[k][3]):
+            current.append(k)
+            if len(members[k]) >= MIN_TO_RACE_ALONE:
+                blocks.append(current)
+                current = []
+        if current:
+            if blocks and len(current) == 1:   # one lonely group at the end joins the block before
+                blocks[-1] += current
+            else:
+                blocks.append(current)
+        for block in blocks:
+            big = [k for k in block if len(members[k]) >= MIN_TO_RACE_ALONE]
+            for k in block:
+                host[(k, event)] = big[-1] if big else block[-1]
+
     groups = []
-    for key, (name, icon, ages, events) in GROUPS.items():
-        members = sorted((s for s in swimmers if s["group"] == key), key=lambda s: s["name"].lower())
-        if not members:
-            continue
+    for key in keys:
+        name, icon, _ages, events = GROUPS[key]
         event_heats = []
         for event in events:
-            seeded = []
-            for swimmer in members:
-                times = [s["time"] for s in swims if s["swimmer"] == swimmer["id"]
-                         and s["event"] == event and not s["dq"]]
-                seeded.append((min(times) if times else None, swimmer["name"]))
-            seeded.sort(key=lambda t: (t[0] is None, t[0] or 0, t[1].lower()))  # fastest first
+            if host[(key, event)] != key:
+                other = GROUPS[host[(key, event)]]
+                event_heats.append({"event": event, "heats": [], "joins": f"{other[1]} {other[0]}"})
+                continue
+            guests = [k for k in keys if k != key and host.get((k, event)) == key]
+            entries = [(s, k) for k in [key] + guests for s in members[k]]
+            seeded = _seed(entries, swims, event)
             heats = []
             for start in range(0, len(seeded), lanes):
                 chunk = seeded[start:start + lanes]
-                heats.append(sorted(({"lane": order[i], "name": n,
+                heats.append(sorted(({"lane": order[i], "name": n, "icon": ic, "group": g,
                                       "seed": format_time(t) if t is not None else "No time"}
-                                     for i, (t, n) in enumerate(chunk)), key=lambda r: r["lane"]))
+                                     for i, (t, n, ic, g) in enumerate(chunk)), key=lambda r: r["lane"]))
             heats.reverse()  # slowest heat swims first
-            event_heats.append({"event": event, "heats": heats})
+            event_heats.append({"event": event, "heats": heats,
+                                "with": [f"{GROUPS[k][1]} {GROUPS[k][0]}" for k in guests]})
         groups.append({"key": key, "name": name, "icon": icon, "events": event_heats})
     return groups

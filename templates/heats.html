@@ -7,17 +7,19 @@
 <h1>HEATS</h1>
 <div class="sub">Next race day: {{ day.strftime('%A %-d %B %Y') }}</div>
 </div></div>
-<p class="note">Who swims in which heat and lane. Swimmers are sorted by their best time; the fastest heat swims last. {{ lanes }} lanes for now, until the pool is confirmed.</p>
+<p class="note">Who swims in which heat and lane. Swimmers are sorted by their best time; the fastest heat swims last. If a group has only one or two swimmers in a race, they swim with the next group up. {{ lanes }} lanes for now, until the pool is confirmed.</p>
 <p class="noprint"><button onclick="window.print()">🖨️ Print</button> <a class="signup" style="display:inline-block;padding:8px 16px;margin:0 0 0 8px" href="{{ url_for('lane_sheets') }}" target="_blank">📋 Lane sheets for timers</a></p>
 {% if groups %}
 {% for group in groups %}
 <h2>{{ group.icon }} {{ group.name }}</h2>
 {% for ev in group.events %}
 <h3>{{ ev.event }}</h3>
+{% if ev.joins %}<p class="note">Only one or two swimmers, so they swim with {{ ev.joins }} in the heats there. Places still count in {{ group.name }}.</p>{% endif %}
+{% if ev.with %}<p class="note">Mixed heats with {{ ev.with|join(" and ") }}, so nobody swims alone. Everyone's place still counts in their own group.</p>{% endif %}
 {% for heat in ev.heats %}
 <div class="scroll"><table class="heat">
 <tr><th colspan="3">Heat {{ loop.index }} of {{ ev.heats|length }}</th></tr>
-{% for r in heat %}<tr><td class="n">Lane {{ r.lane }}</td><td>{{ r.name }}</td><td class="n">{{ r.seed }}</td></tr>{% endfor %}
+{% for r in heat %}<tr><td class="n">Lane {{ r.lane }}</td><td>{{ r.icon }} {{ r.name }}</td><td class="n">{{ r.seed }}</td></tr>{% endfor %}
 </table></div>
 {% endfor %}
 {% endfor %}
